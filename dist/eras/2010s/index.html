@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="en" data-era="2010s">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+  <title>Smart TV · 2014</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/player.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <header class="top">
+      <div class="logo">senza<span>tv</span></div>
+      <nav id="tabs" data-memory></nav>
+      <div class="status"><span class="wx">☁ 12°</span><span id="clock"></span></div>
+    </header>
+
+    <main id="sections">
+      <section id="s-home" class="section" data-memory></section>
+      <section id="s-live" class="section hidden" data-memory>
+        <div class="chlist"><div id="chlist" data-scroll="y" data-pad="0" data-memory></div></div>
+        <div class="chpreview" id="chpreview"></div>
+      </section>
+      <section id="s-movies" class="section hidden" data-memory>
+        <div class="genres"><div id="genres" data-scroll="x" data-pad="0" data-memory></div></div>
+        <div class="grid-vp"><div id="grid" data-scroll="y" data-pad="30"></div></div>
+      </section>
+      <section id="s-apps" class="section hidden" data-memory></section>
+    </main>
+
+    <div id="detail" class="detail hidden"></div>
+  </div>
+  <script src="../../shared/core.js"></script>
+  <script src="../../shared/player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

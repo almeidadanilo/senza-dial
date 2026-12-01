@@ -1,0 +1,96 @@
+/* 2010s Smart TV — flat, light-weight type, solid colour tiles, white focus frame */
+:root { --accent: #00a8e0; }
+body { font-family: "Open Sans", "Segoe UI", Arial, sans-serif; }
+#stage { background: #1b1d21 linear-gradient(160deg, #24282f 0%, #15171a 100%); }
+
+.top { position: absolute; left: 100px; right: 100px; top: 40px; height: 80px; display: flex; align-items: center; gap: 60px; }
+.logo { font-size: 46px; font-weight: 300; letter-spacing: -1px; }
+.logo span { font-weight: 700; color: var(--accent); }
+#tabs { display: flex; gap: 8px; flex: 1; }
+.tab { font-size: 30px; font-weight: 300; padding: 8px 26px; color: rgba(255,255,255,.6); border-bottom: 4px solid transparent; }
+.tab.on { color: #fff; font-weight: 600; border-bottom-color: var(--accent); }
+.tab.focused { background: #fff; color: #111; }
+.status { display: flex; gap: 30px; font-size: 28px; font-weight: 300; color: rgba(255,255,255,.8); }
+
+.section { position: absolute; left: 100px; right: 100px; top: 160px; bottom: 0; }
+
+/* Focus: white frame + slight lift */
+.tile, .poster .p, .ch, .chip, .dbtn, .app { transition: transform .18s ease-out, box-shadow .18s; }
+.tile.focused, .poster.focused .p, .app.focused { transform: scale(1.05); box-shadow: 0 0 0 6px #fff, 0 20px 40px rgba(0,0,0,.6); z-index: 2; }
+
+/* ---- Home hub ---- */
+.hub { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 200px 200px; gap: 20px;
+  grid-template-areas: "live live guide feat feat2" "live live movies apps feat2"; }
+.tile { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; background: #333; }
+.tile .bg { position: absolute; inset: 0; }
+.tile .ico { position: absolute; left: 24px; top: 16px; font-size: 64px; font-weight: 300; opacity: .9; }
+.tile > b { position: relative; font-size: 30px; font-weight: 600; }
+.t-live { grid-area: live; } .t-guide { grid-area: guide; } .t-movies { grid-area: movies; } .t-feat { grid-area: feat; } .t-feat2 { grid-area: feat2; } .t-apps { grid-area: apps; }
+.cap { position: relative; margin: -22px; padding: 90px 22px 20px; background: linear-gradient(transparent, rgba(0,0,0,.6) 35%, rgba(0,0,0,.9)); }
+.cap small { font-size: 18px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+.cap b { display: block; font-size: 32px; font-weight: 600; margin-top: 4px; }
+.t-live .cap b { font-size: 44px; font-weight: 300; }
+.pbar { height: 6px; background: rgba(255,255,255,.25); margin-top: 12px; }
+.pbar i { display: block; height: 100%; background: var(--accent); }
+.pbar.big { height: 8px; margin: 18px 0; }
+
+.rowtitle { font-size: 30px; font-weight: 300; margin: 44px 0 18px; }
+.row-vp { overflow: visible; width: 100%; }
+.row { gap: 22px; }
+.poster { width: 216px; flex: none; }
+.poster .p { width: 216px; height: 310px; }
+.poster .p .art-title { font-size: 26px; }
+.ptitle { font-size: 20px; margin-top: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,.7); }
+.poster.focused .ptitle { color: #fff; }
+
+/* ---- Live TV ---- */
+.chlist { position: absolute; left: 0; top: 0; width: 620px; bottom: 40px; overflow: hidden; }
+.ch { height: 92px; display: flex; align-items: center; gap: 22px; padding: 0 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ch.focused { background: #fff; color: #111; }
+.ch .num { width: 60px; font-size: 26px; font-weight: 300; }
+.logo-sq { width: 84px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; }
+.nm { display: flex; flex-direction: column; min-width: 0; }
+.nm b { font-size: 26px; font-weight: 600; }
+.nm small { font-size: 20px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chpreview { position: absolute; left: 680px; right: 0; top: 0; bottom: 40px; background: #24272d; overflow: hidden; }
+.chpreview .shot { height: 430px; }
+.pv { padding: 30px 40px; }
+.pv-ch { font-size: 22px; opacity: .8; }
+.pv-ch span { display: inline-block; padding: 2px 10px; margin-right: 8px; color: #fff; font-weight: 700; }
+.pv h1 { font-size: 52px; font-weight: 300; margin-top: 10px; }
+.pv-meta { font-size: 22px; opacity: .7; margin-top: 6px; }
+.pv p { font-size: 24px; opacity: .85; }
+.later { list-style: none; margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; font-size: 22px; }
+.later span { color: var(--accent); margin-right: 14px; font-weight: 600; }
+
+/* ---- Movies ---- */
+.genres { overflow: hidden; height: 64px; }
+#genres { gap: 12px; }
+.chip { font-size: 24px; padding: 10px 24px; border: 2px solid rgba(255,255,255,.25); white-space: nowrap; }
+.chip.on { border-color: var(--accent); color: var(--accent); }
+.chip.focused { background: #fff; color: #111; border-color: #fff; }
+.grid-vp { position: absolute; top: 90px; left: -20px; right: -20px; bottom: 0; overflow: hidden; padding: 20px; }
+#grid { display: grid; grid-template-columns: repeat(7, 216px); gap: 30px 28px; }
+
+/* ---- Apps ---- */
+.apps { display: grid; grid-template-columns: repeat(4, 380px); gap: 24px; }
+.app { height: 220px; display: flex; flex-direction: column; justify-content: space-between; padding: 24px; }
+.app span { font-size: 70px; font-weight: 300; }
+.app b { font-size: 30px; font-weight: 600; }
+.shake { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+/* ---- Detail overlay ---- */
+.detail { position: absolute; inset: 0; z-index: 20; background: #15171a; }
+.dbg { position: absolute; inset: 0; filter: blur(2px); opacity: .55; }
+.dshade { position: absolute; inset: 0; background: linear-gradient(90deg, #15171a 35%, rgba(21,23,26,.4)); }
+.dbody { position: absolute; left: 120px; top: 170px; right: 120px; display: flex; gap: 60px; }
+.dposter { width: 400px; height: 590px; flex: none; }
+.dposter .art-title { font-size: 44px; }
+.dinfo h1 { font-size: 72px; font-weight: 300; }
+.dmeta { display: flex; gap: 14px; margin: 18px 0 26px; font-size: 22px; }
+.dmeta span { padding: 4px 14px; background: rgba(255,255,255,.12); }
+.dinfo p { font-size: 28px; line-height: 1.5; font-weight: 300; max-width: 1000px; }
+.dbtns { display: flex; gap: 20px; margin-top: 50px; }
+.dbtn { font-size: 28px; padding: 16px 40px; background: rgba(255,255,255,.12); }
+.dbtn.focused { background: var(--accent); box-shadow: 0 0 0 4px #fff; }

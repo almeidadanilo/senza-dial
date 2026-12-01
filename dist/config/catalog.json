@@ -1,0 +1,303 @@
+{
+  "provider": { "name": "Senza TV", "currency": "€" },
+
+  "vod": [
+    {
+      "id": "big-buck-bunny", "title": "Big Buck Bunny", "year": 2008, "genres": ["Animation", "Comedy"], "rating": "G", "runtime": 10,
+      "synopsis": "A gentle giant of a rabbit has his peaceful morning ruined by three mischievous rodents — and decides it is time for some payback.",
+      "image": "https://peach.blender.org/wp-content/uploads/bbb-splash.png",
+      "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "preview": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_5MB.mp4",
+      "price": 1.99, "moods": ["feel-good", "kids", "quick", "funny"], "match": 97, "trending": true,
+      "aiBlurb": "Short, sunny and laugh-out-loud — perfect when you want ten minutes of pure joy.",
+      "art": ["#3f8f3a", "#f2c14e"]
+    },
+    {
+      "id": "sintel", "title": "Sintel", "year": 2010, "genres": ["Animation", "Fantasy"], "rating": "PG-13", "runtime": 15,
+      "synopsis": "A lonely young woman searches a hostile world for the baby dragon she once rescued, and discovers the true cost of her quest.",
+      "image": "https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg",
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+      "preview": "https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4",
+      "price": 2.99, "moods": ["epic", "emotional"], "match": 94, "featured": true, "trending": true,
+      "aiBlurb": "Because you love sweeping fantasy with a gut-punch ending.",
+      "art": ["#5b2a1e", "#d99a4e"]
+    },
+    {
+      "id": "tears-of-steel", "title": "Tears of Steel", "year": 2012, "genres": ["Sci-Fi", "Action"], "rating": "PG-13", "runtime": 12,
+      "synopsis": "In a future Amsterdam, a band of scientists and warriors attempt to rescue the world from destructive robots — by replaying a breakup.",
+      "image": "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
+      "stream": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+      "price": 2.99, "moods": ["edge", "epic", "quick"], "match": 91, "featured": true, "isNew": true,
+      "aiBlurb": "Big sci-fi spectacle in under fifteen minutes.",
+      "art": ["#1c2b3a", "#5fa8d3"]
+    },
+    {
+      "id": "angel-one", "title": "Angel One", "year": 2014, "genres": ["Drama", "Shorts"], "rating": "PG", "runtime": 1,
+      "synopsis": "A single, quiet moment told in one minute — a classic adaptive-streaming test short.",
+      "image": "https://storage.googleapis.com/shaka-asset-icons/angel_one.png",
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
+      "price": 0, "moods": ["quick", "emotional"], "match": 70,
+      "art": ["#2a2340", "#c9a66b"]
+    },
+    {
+      "id": "dark-truths", "title": "Dark Truths", "year": 2016, "genres": ["Thriller", "Shorts"], "rating": "PG-13", "runtime": 10,
+      "synopsis": "The forest has secrets. A darker, grittier spin on a very familiar bunny.",
+      "image": "https://picsum.photos/seed/dark-truths/1280/720", "artTitle": true,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "price": 0.99, "moods": ["edge", "quick", "mind-bending"], "match": 83,
+      "aiBlurb": "A twisted little short — like a fairy tale gone wrong.",
+      "art": ["#0d0d0d", "#7a1f1f"]
+    },
+    {
+      "id": "bipbop", "title": "Bip Bop Test Card", "year": 2009, "genres": ["Shorts"], "rating": "G", "runtime": 30,
+      "synopsis": "The legendary adaptive-bitrate test pattern — watch the quality switch in real time.",
+      "stream": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+      "price": 0, "moods": ["quick"], "match": 52,
+      "art": ["#1a1a1a", "#3ddc84"]
+    },
+    {
+      "id": "jellyfish", "title": "Jellyfish Drift", "year": 2017, "genres": ["Nature", "Shorts"], "rating": "G", "runtime": 1,
+      "synopsis": "Ten seconds of hypnotic, glowing calm from the deep.",
+      "image": "https://picsum.photos/seed/jellyfish-drift/1280/720", "artTitle": true,
+      "stream": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_5MB.mp4",
+      "preview": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_5MB.mp4",
+      "price": 0, "moods": ["quick", "feel-good"], "match": 64,
+      "art": ["#06203a", "#46c2ff"]
+    },
+    {
+      "id": "sintel-trailer", "title": "Sintel — Trailer", "year": 2010, "genres": ["Fantasy", "Shorts"], "rating": "PG", "runtime": 1,
+      "synopsis": "The first look at the open-movie fantasy epic.",
+      "image": "https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg",
+      "stream": "https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4",
+      "preview": "https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4",
+      "price": 0, "moods": ["quick", "epic"], "match": 61,
+      "art": ["#3a1c12", "#e3a75b"]
+    },
+
+    {
+      "id": "last-lighthouse", "title": "The Last Lighthouse", "year": 2019, "genres": ["Drama"], "rating": "PG-13", "runtime": 112,
+      "synopsis": "A retired keeper returns to the island lighthouse that took his brother, determined to keep the light burning one final winter.",
+      "image": "https://picsum.photos/seed/last-lighthouse/1280/720", "artTitle": true,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+      "preview": "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_5MB.mp4",
+      "price": 3.99, "moods": ["emotional"], "match": 88, "featured": true,
+      "aiBlurb": "A slow-burning, beautifully shot drama — ideal for a quiet evening.",
+      "art": ["#0e2236", "#e8b04b"]
+    },
+    {
+      "id": "neon-harbor", "title": "Neon Harbor", "year": 2023, "genres": ["Thriller", "Crime"], "rating": "R", "runtime": 124,
+      "synopsis": "A dock-worker turned informant has one night to expose a smuggling ring hiding in plain sight under the city lights.",
+      "image": "https://picsum.photos/seed/neon-harbor/1280/720", "artTitle": true,
+      "stream": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+      "price": 4.99, "moods": ["edge"], "match": 93, "featured": true, "isNew": true, "trending": true,
+      "aiBlurb": "Tense, stylish and twisty — you will not reach for your phone.",
+      "art": ["#120b2e", "#ff2e88"]
+    },
+    {
+      "id": "orbit-of-ash", "title": "Orbit of Ash", "year": 2025, "genres": ["Sci-Fi", "Drama"], "rating": "PG-13", "runtime": 131,
+      "synopsis": "The last crew of a failing orbital station must decide who gets the final seat home.",
+      "image": "https://picsum.photos/seed/orbit-of-ash/1280/720", "artTitle": true,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
+      "price": 5.99, "moods": ["epic", "mind-bending", "edge"], "match": 96, "featured": true, "isNew": true, "trending": true,
+      "aiBlurb": "Big ideas, bigger stakes — the sci-fi everyone is talking about this month.",
+      "art": ["#1a1a1a", "#ff7a3d"]
+    },
+    {
+      "id": "little-fox", "title": "Little Fox, Big Forest", "year": 2021, "genres": ["Animation", "Family"], "rating": "G", "runtime": 84,
+      "synopsis": "A curious fox cub gets lost on the far side of the forest and makes some very unlikely friends on the way home.",
+      "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "preview": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_5MB.mp4",
+      "price": 2.99, "moods": ["kids", "feel-good"], "match": 89, "isNew": true,
+      "aiBlurb": "A warm hug of a film for the whole family.",
+      "art": ["#e0702d", "#f7d67a"]
+    },
+    {
+      "id": "midnight-kitchen", "title": "Midnight Kitchen", "year": 2022, "genres": ["Comedy", "Romance"], "rating": "PG-13", "runtime": 98,
+      "synopsis": "Two rival chefs are forced to share a tiny late-night kitchen — and slowly, a recipe for something more.",
+      "image": "https://picsum.photos/seed/midnight-kitchen/1280/720", "artTitle": true,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
+      "price": 3.99, "moods": ["feel-good", "funny"], "match": 90, "trending": true,
+      "aiBlurb": "Cosy, funny and a little bit hungry-making.",
+      "art": ["#2a1b14", "#ffb36b"]
+    },
+    {
+      "id": "polar-lines", "title": "Polar Lines", "year": 2020, "genres": ["Documentary", "Nature"], "rating": "G", "runtime": 76,
+      "synopsis": "A year with the scientists and animals living along the shrinking edge of the Arctic ice.",
+      "image": "https://picsum.photos/seed/polar-lines/1280/720", "artTitle": true,
+      "stream": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_5MB.mp4",
+      "preview": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_5MB.mp4",
+      "price": 2.49, "moods": ["emotional", "feel-good"], "match": 82,
+      "aiBlurb": "Breathtaking and quietly urgent.",
+      "art": ["#0b2a3d", "#bfe6ff"]
+    },
+    {
+      "id": "velocity", "title": "Velocity", "year": 2024, "genres": ["Action"], "rating": "PG-13", "runtime": 108,
+      "synopsis": "A getaway driver, a stolen prototype and a city-wide chase that never takes its foot off the gas.",
+      "image": "https://picsum.photos/seed/velocity-car/1280/720", "artTitle": true,
+      "stream": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd",
+      "price": 4.99, "moods": ["edge"], "match": 87, "trending": true,
+      "aiBlurb": "Pure adrenaline — turn the volume up.",
+      "art": ["#111827", "#22d3ee"]
+    },
+    {
+      "id": "paper-moons", "title": "Paper Moons", "year": 2018, "genres": ["Romance", "Drama"], "rating": "PG", "runtime": 102,
+      "synopsis": "Pen-pals for twenty years, two strangers finally agree to meet — on the night of a lunar eclipse.",
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+      "preview": "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_5MB.mp4",
+      "price": 2.99, "moods": ["emotional", "feel-good"], "match": 79,
+      "art": ["#23264a", "#f5d0a9"]
+    },
+    {
+      "id": "street-and-dirt", "title": "Street & Dirt", "year": 2015, "genres": ["Motoring", "Documentary"], "rating": "G", "runtime": 22,
+      "synopsis": "From city streets to muddy forest tracks — a hands-on road test of an all-wheel-drive estate.",
+      "image": "https://picsum.photos/seed/street-dirt/1280/720", "artTitle": true,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
+      "price": 0.99, "moods": ["quick"], "match": 72,
+      "art": ["#2e3b2b", "#8aa65b"]
+    },
+    {
+      "id": "car-for-a-grand", "title": "Car For A Grand", "year": 2016, "genres": ["Motoring", "Comedy"], "rating": "G", "runtime": 45,
+      "synopsis": "Three presenters, one tiny budget and a parade of questionable used cars.",
+      "image": "https://picsum.photos/seed/car-for-a-grand/1280/720", "artTitle": true,
+      "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "price": 0.99, "moods": ["funny", "feel-good"], "match": 81,
+      "art": ["#41361f", "#e6c45c"]
+    }
+  ],
+
+  "collections": [
+    { "id": "featured", "title": "Featured", "items": ["orbit-of-ash", "sintel", "neon-harbor", "tears-of-steel", "last-lighthouse"] },
+    { "id": "trending", "title": "Trending Now", "items": ["neon-harbor", "orbit-of-ash", "big-buck-bunny", "midnight-kitchen", "velocity", "sintel"] },
+    { "id": "new", "title": "New Arrivals", "items": ["orbit-of-ash", "neon-harbor", "little-fox", "tears-of-steel"] },
+    { "id": "family", "title": "Family Night", "items": ["little-fox", "big-buck-bunny", "car-for-a-grand", "polar-lines", "jellyfish"] },
+    { "id": "motoring", "title": "Motoring", "items": ["street-and-dirt", "car-for-a-grand", "velocity"] },
+    { "id": "open-movies", "title": "Open Movie Classics", "items": ["big-buck-bunny", "sintel", "tears-of-steel", "dark-truths"] },
+    { "id": "shorts", "title": "Quick Shorts", "items": ["angel-one", "jellyfish", "sintel-trailer", "bipbop", "dark-truths"] },
+    { "id": "must-watch", "title": "Must-Watch Movies", "layout": "poster", "items": ["orbit-of-ash", "sintel", "last-lighthouse", "neon-harbor", "tears-of-steel", "paper-moons", "little-fox", "midnight-kitchen", "velocity", "polar-lines"] },
+    { "id": "top10", "title": "Top 10 in Your Region Today", "layout": "ranked", "items": ["neon-harbor", "orbit-of-ash", "sintel", "midnight-kitchen", "velocity", "big-buck-bunny", "last-lighthouse", "tears-of-steel", "little-fox", "car-for-a-grand"] }
+  ],
+
+  "moods": [
+    { "id": "feel-good", "label": "Feel-good", "icon": "☀" },
+    { "id": "edge", "label": "Edge of my seat", "icon": "⚡" },
+    { "id": "quick", "label": "Under 15 minutes", "icon": "⏱" },
+    { "id": "kids", "label": "With the kids", "icon": "✦" },
+    { "id": "epic", "label": "Something epic", "icon": "▲" },
+    { "id": "emotional", "label": "Make me feel", "icon": "♥" },
+    { "id": "mind-bending", "label": "Mind-bending", "icon": "◎" },
+    { "id": "funny", "label": "Make me laugh", "icon": "☺" }
+  ],
+
+  "channels": [
+    {
+      "id": "senza-one", "number": 101, "name": "Senza One", "short": "ONE", "color": "#2f6fed", "offset": 0,
+      "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "image": "https://peach.blender.org/wp-content/uploads/bbb-splash.png",
+      "schedule": [
+        { "title": "Morning Live", "dur": 90, "genre": "Magazine", "desc": "News, weather and guests to start your day." },
+        { "title": "Home Makeover", "dur": 60, "genre": "Lifestyle", "desc": "A tired terrace gets a bold new look." },
+        { "title": "The Quiz Hour", "dur": 60, "genre": "Game Show", "desc": "Four contestants, one jackpot." },
+        { "title": "Big Buck Bunny", "dur": 30, "genre": "Animation", "desc": "A giant rabbit takes on three bullies." },
+        { "title": "Senza One News", "dur": 30, "genre": "News", "desc": "The day's headlines." },
+        { "title": "Harbour Lights", "dur": 60, "genre": "Drama", "desc": "Secrets surface in a small fishing town." }
+      ]
+    },
+    {
+      "id": "nova-news", "number": 102, "name": "Nova News 24", "short": "NOVA", "color": "#d7263d", "offset": 15, "trueLive": true,
+      "stream": "https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8",
+      "image": "https://picsum.photos/seed/nova-newsroom/1280/720",
+      "schedule": [
+        { "title": "Nova Headlines", "dur": 30, "genre": "News", "desc": "Rolling coverage of the top stories." },
+        { "title": "Market Watch", "dur": 30, "genre": "Business", "desc": "Stocks, currencies and what they mean for you." },
+        { "title": "World Tonight", "dur": 60, "genre": "News", "desc": "In-depth international reporting." },
+        { "title": "Tech Now", "dur": 30, "genre": "Technology", "desc": "The gadgets and ideas shaping tomorrow." }
+      ]
+    },
+    {
+      "id": "kinetic", "number": 103, "name": "Kinetic Sport", "short": "KIN", "color": "#20a35a", "offset": 30,
+      "stream": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+      "image": "https://picsum.photos/seed/kinetic-stadium/1280/720",
+      "schedule": [
+        { "title": "Rally Live", "dur": 120, "genre": "Motorsport", "desc": "Special stage coverage from the forest." },
+        { "title": "Goals Extra", "dur": 60, "genre": "Football", "desc": "Every goal from the weekend." },
+        { "title": "Kinetic Tonight", "dur": 60, "genre": "Sport", "desc": "Debate and analysis." },
+        { "title": "Fight Night Classics", "dur": 90, "genre": "Boxing", "desc": "Legendary bouts revisited." }
+      ]
+    },
+    {
+      "id": "cinema-classics", "number": 104, "name": "Cinema Classics", "short": "CC", "color": "#b08d57", "offset": 0,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+      "image": "https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg",
+      "schedule": [
+        { "title": "Sintel", "dur": 30, "genre": "Fantasy", "desc": "A young woman searches for her lost dragon." },
+        { "title": "Paper Moons", "dur": 105, "genre": "Romance", "desc": "Two pen-pals meet on the night of an eclipse." },
+        { "title": "The Last Lighthouse", "dur": 120, "genre": "Drama", "desc": "One final winter on the island." },
+        { "title": "Behind the Classics", "dur": 30, "genre": "Documentary", "desc": "How the greats were made." }
+      ]
+    },
+    {
+      "id": "kids-planet", "number": 105, "name": "Kids Planet", "short": "KIDS", "color": "#f5a623", "offset": 10,
+      "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "image": "https://picsum.photos/seed/kids-planet-fun/1280/720",
+      "schedule": [
+        { "title": "Little Fox Adventures", "dur": 30, "genre": "Kids", "desc": "The fox cub explores the river." },
+        { "title": "Robo Pals", "dur": 30, "genre": "Kids", "desc": "Bolt builds a kite that can fly to the moon." },
+        { "title": "Art Attack Jr", "dur": 30, "genre": "Kids", "desc": "Make a giant picture from bottle tops." },
+        { "title": "Big Buck Bunny", "dur": 15, "genre": "Animation", "desc": "Bunny strikes back." },
+        { "title": "Sing-Along Time", "dur": 15, "genre": "Music", "desc": "Songs for little voices." }
+      ]
+    },
+    {
+      "id": "open-movies", "number": 106, "name": "Open Movie Channel", "short": "OMC", "color": "#7b3fe4", "offset": 5,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
+      "image": "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
+      "schedule": [
+        { "title": "Tears of Steel", "dur": 15, "genre": "Sci-Fi", "desc": "Robots, Amsterdam and a broken heart." },
+        { "title": "Dark Truths", "dur": 15, "genre": "Thriller", "desc": "The forest has secrets." },
+        { "title": "Orbit of Ash", "dur": 135, "genre": "Sci-Fi", "desc": "Who gets the last seat home?" },
+        { "title": "Director's Cut", "dur": 45, "genre": "Documentary", "desc": "Making films in the open." }
+      ]
+    },
+    {
+      "id": "motor-tv", "number": 107, "name": "Motor TV", "short": "MTR", "color": "#e4572e", "offset": 20,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "image": "https://picsum.photos/seed/motor-tv-track/1280/720",
+      "schedule": [
+        { "title": "Street & Dirt", "dur": 30, "genre": "Motoring", "desc": "Estate cars off the beaten track." },
+        { "title": "Car For A Grand", "dur": 60, "genre": "Motoring", "desc": "Three presenters, one tiny budget." },
+        { "title": "Hot Hatch Review", "dur": 30, "genre": "Motoring", "desc": "Is the original still the best?" },
+        { "title": "Garage Rescue", "dur": 60, "genre": "Motoring", "desc": "Saving a classic from the scrapyard." }
+      ]
+    },
+    {
+      "id": "wild-earth", "number": 108, "name": "Wild Earth", "short": "WILD", "color": "#2a9d8f", "offset": 45,
+      "stream": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_5MB.mp4",
+      "image": "https://picsum.photos/seed/wild-earth-ocean/1280/720",
+      "schedule": [
+        { "title": "Polar Lines", "dur": 60, "genre": "Nature", "desc": "Life on the edge of the Arctic ice." },
+        { "title": "Ocean Giants", "dur": 60, "genre": "Nature", "desc": "Following the great whales' migration." },
+        { "title": "Island Escapes", "dur": 30, "genre": "Travel", "desc": "Hidden beaches of the Atlantic." },
+        { "title": "Night Hunters", "dur": 30, "genre": "Nature", "desc": "What moves after dark." }
+      ]
+    },
+    {
+      "id": "flame", "number": 109, "name": "Flame Music", "short": "FLM", "color": "#ff5e5b", "offset": 0,
+      "stream": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
+      "image": "https://picsum.photos/seed/flame-music-stage/1280/720",
+      "schedule": [
+        { "title": "Hot 40 Countdown", "dur": 60, "genre": "Music", "desc": "This week's biggest tracks." },
+        { "title": "Live Sessions", "dur": 30, "genre": "Music", "desc": "Unplugged in the studio." },
+        { "title": "Throwback Hits", "dur": 60, "genre": "Music", "desc": "Anthems from every decade." }
+      ]
+    },
+    {
+      "id": "signal-lab", "number": 110, "name": "Signal Lab", "short": "LAB", "color": "#3ddc84", "offset": 25,
+      "stream": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+      "schedule": [
+        { "title": "Test Card Classics", "dur": 60, "genre": "Technology", "desc": "The patterns that tuned a million TVs." },
+        { "title": "Bitrate Ladder Live", "dur": 30, "genre": "Technology", "desc": "Watch adaptive streaming switch in real time." },
+        { "title": "Closedown", "dur": 30, "genre": "Retro", "desc": "Goodnight from all of us at Signal Lab." }
+      ]
+    }
+  ]
+}

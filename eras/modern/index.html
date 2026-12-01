@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-era="modern">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+  <title>AI-native TV · 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/player.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- Ambient layer: follows whatever is focused -->
+    <div id="ambient"><div class="amb"></div><div class="amb"></div><div class="orb o1"></div><div class="orb o2"></div><div class="vignette"></div></div>
+
+    <header class="top">
+      <div class="greet"><h1 id="greet"></h1><p id="greet-sub">Here’s what fits your evening.</p></div>
+      <div class="me"><span id="clock"></span><span class="avatar">✦</span></div>
+    </header>
+
+    <div class="ask-row">
+      <div id="ask" class="ask" data-focus><span class="spark">✦</span><span id="ask-text"></span><span class="mic">◉</span></div>
+      <div class="chips-vp"><div id="chips" data-scroll="x" data-pad="20" data-memory></div></div>
+    </div>
+
+    <div id="curated" class="curated"></div>
+    <div id="carousel" class="carousel"></div>
+    <div id="info" class="info"></div>
+
+    <div class="live">
+      <div class="live-label">Live <b>now</b></div>
+      <div class="live-vp"><div id="live" data-scroll="x" data-pad="20" data-memory></div></div>
+    </div>
+
+    <div id="detail" class="detail hidden"></div>
+  </div>
+  <script src="../../shared/core.js"></script>
+  <script src="../../shared/player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

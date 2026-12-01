@@ -1,0 +1,42 @@
+{
+  "version": "1.2",
+  "title": "One device. Four decades of TV.",
+  "subtitle": "The same low-cost Senza device runs every UI generation — rendered in the cloud.",
+  "startEra": null,
+
+  "eras": [
+    {
+      "id": "2000s", "label": "2000’s", "name": "Digital Cable", "year": "2004", "angle": -68,
+      "url": "eras/2000s/index.html", "accent": "#f6c744",
+      "blurb": "Standard-definition 4:3 grid guide, bevelled chrome and pay-per-view rentals."
+    },
+    {
+      "id": "2010s", "label": "2010’s", "name": "Smart TV", "year": "2014", "angle": -32,
+      "url": "eras/2010s/index.html", "accent": "#00a8e0",
+      "blurb": "Flat tiles, a connected home hub, on-demand grids and catch-up."
+    },
+    {
+      "id": "2020s", "label": "2020’s", "name": "Streaming", "year": "2021", "angle": 32,
+      "url": "eras/2020s/index.html", "accent": "#4f8cff",
+      "blurb": "Hero carousels, poster rails, continue watching and on-screen search."
+    },
+    {
+      "id": "modern", "label": "Modern", "name": "AI-native", "year": "2026", "angle": 68,
+      "url": "eras/modern/index.html", "accent": "#ff6fb5",
+      "blurb": "Ambient glass, mood-based discovery, live video previews and fluid motion."
+    }
+  ],
+
+  "senza": {
+    "enabled": true,
+    "sdk": "https://senza-sdk.streaming.synamedia.com/latest/bundle.js",
+    "initTimeoutMs": 5000,
+    "autoBackground": { "enabled": true, "playing": 15, "idle": 600 }
+  },
+
+  "player": { "osdTimeoutMs": 4500 },
+
+  "desktopFallback": {
+    "shaka": "https://cdn.jsdelivr.net/npm/shaka-player@4.12.6/dist/shaka-player.compiled.js"
+  }
+}

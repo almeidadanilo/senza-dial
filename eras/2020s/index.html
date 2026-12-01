@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-era="2020s">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+  <title>Streaming · 2021</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/player.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="billboard">
+      <div class="bb-img" id="bb-img"></div>
+      <div class="bb-shade"></div>
+      <div class="bb-info" id="bb-info"></div>
+    </div>
+
+    <main id="page" data-memory></main>
+
+    <nav id="rail" data-memory>
+      <div class="brand">S</div>
+      <div class="ri" data-focus data-page="search"><i>⌕</i><span>Search</span></div>
+      <div class="ri" data-focus data-page="home"><i>⌂</i><span>Home</span></div>
+      <div class="ri" data-focus data-page="live"><i>◉</i><span>Live TV</span></div>
+      <div class="ri" data-focus data-page="movies"><i>▣</i><span>Movies</span></div>
+      <div class="ri" data-focus data-page="mylist"><i>✓</i><span>My List</span></div>
+    </nav>
+
+    <div id="detail" class="hidden"></div>
+  </div>
+  <script src="../../shared/core.js"></script>
+  <script src="../../shared/player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
