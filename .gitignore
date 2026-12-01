@@ -1,0 +1,6 @@
+# Reference material (launcher mock-up etc.), not part of the app
+/ref/
+
+# Deploy build output (regenerated from source on every deploy)
+/dist/
+/senza-dial.zip
