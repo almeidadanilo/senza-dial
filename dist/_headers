@@ -1,7 +1,0 @@
-# Cloudflare Pages response headers.
-# Config is re-checked on every load, so catalog/launcher edits show up right after a redeploy.
-/config/*
-  Cache-Control: no-cache
-
-/*
-  X-Content-Type-Options: nosniff
