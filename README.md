@@ -9,7 +9,7 @@ ultra-modern AI-native UI, because Senza renders the UI in the cloud.
 | 2000's    | Digital Cable (c. 2004)   | 4:3 SD safe area, bevelled chrome, grid EPG, Now & Next, pay-per-view rental flow      |
 | 2010's    | Smart TV (c. 2014)        | Flat metro tiles, tab bar, channel list with preview, poster grid with genre filter    |
 | 2020's    | Streaming (c. 2021)       | Nav rail, dynamic billboard, rails, continue watching, My List, on-screen search       |
-| Modern    | AI-native (2026)          | Ambient blurred colour, glass, "Ask Senza" prompts, mood chips, 3D carousel, live video previews, per-title Q&A |
+| Modern    | AI-native (2026)          | Ambient blurred colour, glass, "Ask Senza" prompts, mood chips, 3D carousel with a "living poster" centre card, live video previews, per-title Q&A |
 
 There is no backend. Everything comes from static JSON files.
 
@@ -27,7 +27,7 @@ Then open `http://localhost:8080/`.
 - **USB volume knob (booth dial):** **Vol+** = Up, **Vol−** = Down, **Mute** = OK. On the dial, turning right/left steps through the eras and pressing launches one. Works in a desktop browser or the simulator; the OS may also change the PC volume.
 - **URL parameters:**
   - `?source=mock|go` skips the content-source screen.
-  - `?go=signout` forgets the stored GO login (or press **0** on the source screen while GO is selected).
+  - `?go=signout` forgets the stored GO login (or, on the source screen, hold ◀ ▶ or keep pressing them for 5 seconds; on a keyboard, **0** with GO selected also works).
   - `?era=2000s|2010s|2020s|modern` launches an era directly (with no `?source`, the demo library is used).
   - `?senza=0` skips loading the SDK.
   - `?keylog=1` shows the last key presses on screen (key, code, keyCode and what they map to). Use it to check what a new remote or dial sends.
@@ -46,9 +46,29 @@ The shell (`shell/shell.js`):
 
 Playback (`shared/player.js`) uses `senza.ShakaPlayer`. This is the drop-in Shaka subclass that mirrors load/play/seek to the cloud Remote Player.
 
-- When the OSD hides, the player calls `lifecycle.moveToBackground()` and the video streams straight to the device.
+- When the OSD hides, the player calls `lifecycle.moveToBackground()` and the video streams straight to the device. The OSD only stays up while the viewer has paused with OK (on Senza the local video element can report "paused" while the Remote Player plays).
 - Any key press brings the UI back (`moveToForeground()`) and shows the OSD.
+- **4:3 in the 2000s era:** CSS only shapes the local video; in background the Remote Player shows the stream full screen. `config/launcher.json` → `player.frameMode` picks one of three behaviours:
+  - `"videoRect"` (default): calls `remotePlayer.setVideoRect()` with the 4:3 area before going to background. This method is in the SDK but not in the public docs, so it is a best effort; look for `[Player] setVideoRect` in the console.
+  - `"foreground"`: the 2000s player never goes to background, so the UI keeps rendering the 4:3 picture.
+  - `"off"`: always full screen.
+- **DRM licences on Senza:** Senza plays protected content twice, in the cloud browser and on the device's Remote Player, and each asks for its own licence. GO's mDRM accepts only one Widevine device per session; the second gets `403 · 8023 DRM Device ID mismatch`. `player.drmLicence` picks who may ask:
+  - `"remoteOnly"` (default): protected content plays on the device's Remote Player **only** ("direct remote mode": no local copy). The app answers the Remote Player's `license-request` events itself, sending the GO token. A local copy that can't decrypt would stall, and Senza mirrors its playhead nudges to the device as an endless pause/seek/play loop. Senza stops the Remote Player while the UI is in the foreground, so the OSD shows over black. Don't combine this with `frameMode: "foreground"`.
+  - `"both"`: both ask. Use this only if the licence server accepts two devices per session.
+- **Fast start for protected content on Senza:** with `remoteOnly`, the app moves to background as soon as the Remote Player fires `playing`, after the banner has shown for at least `Player.osdMinMs` (1.2 s). Later OSDs over the black local picture last `Player.osdBlackMs` (2.5 s). Each start logs `[Player] start-up ms: {playSession, localLoad, remotePlaying}` to show where the time goes.
 - On desktop it uses shaka-player, lazy-loaded from jsDelivr, for HLS/DASH, and native `<video>` for MP4.
+
+**UI release (long playback in background).** After a while in background, Senza shuts the browser down but keeps the video playing. The next key press starts the app again with `lifecycle.connectReason === "ui_release"`. The shell handles this as follows:
+
+- It saves the current source, era and playing item to `sessionStorage`. This happens on every move to background, and on `beforestatechange` → suspended. The GO catalog is saved there too.
+- On a `ui_release` start, it rebuilds that screen and plays the item again:
+  - A live channel is re-tuned.
+  - VOD resumes from its saved progress.
+  - With GO, a new API session is started, and the play session left by the old page is deleted.
+- It then calls `uiReady()` and `moveToForeground()`. The key that woke the app only brings the UI back; OK does not pause.
+- If nothing was saved, the source screen comes up in foreground.
+
+Look for `[Shell] connectReason:` and `[Shell] lifecycle …` in the console (remote debugging) to see what happened.
 
 > Desktop behaviour has been tested in headless Chrome with the real SDK (v4.5.9, local-browser mode).
 > The E2E path (background mode on a real device) still needs a run on Senza hardware or the simulator.
@@ -122,6 +142,8 @@ _worker.js            Cloudflare worker: optional same-origin proxy to GO (/goap
   - `preview`: a short MP4 that Modern plays in the carousel.
   - `price`: used by the 2000s rental flow.
   - `moods[]`, `match`, `aiBlurb`: used by Modern.
+
+Modern's **"Ask about this title"** answers are written locally, with no AI or GO call. They are built from `genres`, `rating` (GO's `13+`/`8+`/`ALL`/`NR`, or G/PG/PG-13/R) and `runtime`. "What's the vibe?" combines a mood line for the main genre, a phrase for the second genre, an audience line, a when-to-watch line and two similar titles. Long synopses are trimmed with "…": two lines on the Modern home screen, and to fit the panel on the 2000s Movies screen (`Core.fitText`).
   - `isNew`, `trending`, `featured`
 - **Collection.** `{ id, title, items: [vod ids], layout? }`. These are the 2020s rails, 2010s recommendations, and so on.
   - `layout: "poster"` draws the rail as vertical 2:3 covers (`must-watch`).

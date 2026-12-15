@@ -107,8 +107,11 @@ body.has-app #era-card { top: 330px; }
   background: linear-gradient(135deg, #f6c744, #ff8a5b); color: #1b1400; }
 .src-ico.go { background: linear-gradient(135deg, #4f8cff, #8b5cf6); color: #fff; font-size: 30px; letter-spacing: -.02em; }
 .src-card b { font-size: 46px; font-weight: 700; margin-top: 34px; }
-.src-card span { font-size: 25px; line-height: 1.4; opacity: .78; margin-top: 14px; font-weight: 300; }
-.src-status { position: absolute; left: 48px; bottom: 30px; font-style: normal; font-size: 20px; color: #7CFC9A; }
+.src-card span { font-size: 25px; line-height: 1.4; opacity: .78; margin-top: 14px; font-weight: 300;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.src-status { position: absolute; left: 48px; right: 48px; bottom: 30px; font-style: normal; font-size: 20px; color: #7CFC9A;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-status.out { color: rgba(255,255,255,.6); }
 .src-hint, .go-foot { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 22px; opacity: .6; }
 .src-hint kbd, .go-foot kbd, .go-cta kbd { font: inherit; font-weight: 700; border: 1px solid rgba(255,255,255,.6); border-radius: 6px; padding: 1px 10px; margin: 0 3px; }
 

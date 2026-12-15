@@ -1,5 +1,5 @@
 {
-  "version": "2.3",
+  "version": "2.10",
   "title": "One device. Four decades of TV.",
   "subtitle": "The same low-cost Senza device runs every UI generation — rendered in the cloud.",
   "startEra": null,
@@ -34,7 +34,7 @@
     "autoBackground": { "enabled": true, "playing": 15, "idle": 600 }
   },
 
-  "player": { "osdTimeoutMs": 4500 },
+  "player": { "osdTimeoutMs": 4500, "frameMode": "videoRect", "drmLicence": "remoteOnly" },
 
   "desktopFallback": {
     "shaka": "https://cdn.jsdelivr.net/npm/shaka-player@4.12.6/dist/shaka-player.compiled.js"

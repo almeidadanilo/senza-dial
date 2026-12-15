@@ -57,6 +57,32 @@ body { font-family: "Outfit", "Inter", sans-serif; }
 .cf-art { position: absolute; inset: 0; }
 .cf-art .art-title { font-size: 56px; }
 .cf-shine { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.18), transparent 40%); pointer-events: none; }
+/* ---- Living poster (centre card) ---- */
+.cf.alive .cf-art { animation: kb-a 18s ease-in-out infinite alternate; backface-visibility: hidden; }
+.cf.alive .lv { position: absolute; inset: 0; pointer-events: none; }
+.cf.alive.kb1 .cf-art { animation-name: kb-b; }
+.cf.alive.kb2 .cf-art { animation-name: kb-c; }
+.cf.alive.kb3 .cf-art { animation-name: kb-d; }
+/* Gentle moves (max 8% zoom) keep the poster crisp; no will-change, so the browser re-renders at the zoomed size. */
+@keyframes kb-a { from { transform: scale(1.02); } to { transform: scale(1.08) translate(-1.2%, -.8%); } }
+@keyframes kb-b { from { transform: scale(1.08) translate(1%, .6%); } to { transform: scale(1.02); } }
+@keyframes kb-c { from { transform: scale(1.05) translate(-1.4%, 0); } to { transform: scale(1.05) translate(1.4%, -.4%); } }
+@keyframes kb-d { from { transform: scale(1.02) translate(.6%, -.6%); } to { transform: scale(1.07) translate(-.6%, .8%); } }
+/* Light: a warm glow tinted with the title's colours wanders across, and the whole card breathes a little */
+.cf.alive .lv-light { mix-blend-mode: soft-light; opacity: .5;
+  background: radial-gradient(circle at 30% 35%, color-mix(in srgb, var(--glow-a, #ffd9a0) 55%, #fff) 0, transparent 38%),
+              radial-gradient(circle at 75% 70%, color-mix(in srgb, var(--glow-b, #a78bfa) 45%, transparent) 0, transparent 45%);
+  background-size: 160% 160%; animation: light-wander 11s ease-in-out infinite alternate, breathe 5.5s ease-in-out infinite; }
+@keyframes light-wander { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes breathe { 0%, 100% { opacity: .3; } 50% { opacity: .65; } }
+/* Motes: specks of dust / embers rising through the light */
+.cf.alive .lv-motes { overflow: hidden; mix-blend-mode: screen; }
+.cf.alive .lv-motes i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,240,210,.4) 45%, transparent 70%);
+  animation: mote var(--d) linear infinite; animation-delay: var(--dl); opacity: 0; }
+@keyframes mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .85; } 50% { transform: translate(var(--sw), -220px); }
+  85% { opacity: .6; } 100% { transform: translate(calc(var(--sw) * -0.5), -440px); opacity: 0; } }
+body.detail-open .cf.alive *, body.detail-open .cf.alive { animation-play-state: paused !important; }
 .cf .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
 .cf .pv.on { opacity: 1; }
 .cf-empty { position: absolute; left: 600px; top: 120px; width: 720px; text-align: center; font-size: 34px; color: rgba(255,255,255,.55); }
@@ -71,7 +97,9 @@ body { font-family: "Outfit", "Inter", sans-serif; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
 .info h2 { font-size: 48px; font-weight: 600; letter-spacing: -.02em; }
 .why { display: flex; gap: 14px; justify-content: center; align-items: center; font-size: 24px; font-weight: 300; margin-top: 6px; opacity: .9; }
-.score { font-weight: 600; padding: 2px 12px; border-radius: 999px; background: linear-gradient(135deg, #7c5cff, #ff6fb5); }
+/* Long GO synopses: at most two lines, ending in "…" */
+.why-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 1100px; }
+.score { flex: none; font-weight: 600; padding: 2px 12px; border-radius: 999px; background: linear-gradient(135deg, #7c5cff, #ff6fb5); }
 .info .meta { font-size: 20px; opacity: .55; margin-top: 8px; }
 
 /* ---- Live ribbon ---- */
@@ -121,5 +149,41 @@ body.focus-carousel .live { opacity: .75; }
 .qs { display: flex; gap: 12px; }
 .q { height: 54px; padding: 0 22px; border-radius: 999px; display: flex; align-items: center; font-size: 21px; border: 1px solid var(--line); background: rgba(255,255,255,.04); transition: transform .2s; }
 .q.focused { background: linear-gradient(135deg, #7c5cff, #ff6fb5); border-color: transparent; transform: scale(1.05); }
-.bubble { margin-top: 18px; padding: 18px 24px; border-radius: 22px 22px 22px 6px; font-size: 23px; line-height: 1.45; font-weight: 300;
+.bubble { position: relative; margin-top: 18px; padding: 18px 24px; border-radius: 22px 22px 22px 6px; font-size: 23px; line-height: 1.45; font-weight: 300;
   background: rgba(124,92,255,.18); border: 1px solid rgba(167,139,250,.4); min-height: 64px; }
+
+/* ---- Answer mode ("What's the vibe?" etc.) ---- */
+.d-body { overflow: hidden; }
+.d-body > p, .d-btns { max-height: 400px; transition: max-height .45s cubic-bezier(.2,.8,.2,1), opacity .3s, transform .45s, margin .45s; }
+.d-body h1 { transition: font-size .45s cubic-bezier(.2,.8,.2,1); }
+.d-ask { transition: margin .45s, padding .45s, border-color .45s; }
+.d-body.asking h1 { font-size: 54px; }
+.d-body.asking > p, .d-body.asking .d-btns { max-height: 0; opacity: 0; margin-top: 0; transform: translateY(-24px); overflow: hidden; }
+.d-body.asking .d-ask { margin-top: 26px; padding-top: 0; border-color: transparent; }
+.d-body.asking .bubble { font-size: 25px; line-height: 1.5; padding: 22px 28px; margin-top: 22px;
+  background: linear-gradient(120deg, rgba(124,92,255,.28), rgba(255,111,181,.18), rgba(255,184,107,.14), rgba(124,92,255,.28));
+  background-size: 300% 300%; animation: aurora 9s ease-in-out infinite, bubble-in .5s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 0 0 1px rgba(167,139,250,.35), 0 20px 60px rgba(124,92,255,.25); }
+/* Glowing rim that breathes while thinking, then settles */
+.d-body.asking .bubble::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--a, 0deg), #7c5cff, #ff6fb5, #ffb86b, #7c5cff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: rim 3s linear infinite; opacity: .9; transition: opacity 1.2s; }
+.d-body.asking .bubble.done::before { opacity: .35; }
+/* Light sweep once the answer is complete */
+.d-body.asking .bubble.done::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%); background-size: 250% 100%;
+  animation: sweep-once 1.4s ease-out forwards; }
+.bubble .w { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(10px);
+  animation: word-in .6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * 28ms); }
+.bubble .dots { display: inline-flex; gap: 10px; padding: 8px 0; }
+.bubble .dots i { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, #a78bfa, #ff6fb5); animation: dot 1s ease-in-out infinite; }
+.bubble .dots i:nth-child(2) { animation-delay: .15s; }
+.bubble .dots i:nth-child(3) { animation-delay: .3s; }
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes rim { to { --a: 360deg; } }
+@keyframes aurora { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes bubble-in { from { transform: translateY(20px) scale(.97); opacity: 0; } }
+@keyframes word-in { to { opacity: 1; filter: none; transform: none; } }
+@keyframes dot { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-8px); opacity: 1; } }
+@keyframes sweep-once { from { background-position: 150% 0; } to { background-position: -100% 0; } }

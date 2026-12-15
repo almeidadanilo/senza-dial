@@ -561,6 +561,7 @@
     }
     let released = false;
     return {
+      id: s.id,
       url: https(L.playUrl && L.playUrl.href),
       drm: s.drmType ? { system: 'com.widevine.alpha', server: this.px(abs(L.laUrl && L.laUrl.href)), token: s.drmProperties && s.drmProperties.blob, cert } : null,
       release: pos => {
@@ -569,5 +570,11 @@
         this.api('/devices/me/playsessions/' + encodeURIComponent(s.id) + '?playPosition=' + Math.max(0, pos | 0), { method: 'DELETE' }).catch(() => {});
       }
     };
+  };
+
+  /* Tears down a play session by id: one left behind when Senza restarted the app (UI release). */
+  GO.releaseSession = function (id, pos) {
+    if (!id) return Promise.resolve();
+    return this.api('/devices/me/playsessions/' + encodeURIComponent(id) + '?playPosition=' + Math.max(0, pos | 0), { method: 'DELETE' }).catch(() => {});
   };
 })();

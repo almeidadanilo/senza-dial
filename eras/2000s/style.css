@@ -97,7 +97,7 @@ body { font-family: Tahoma, Verdana, "DejaVu Sans", Geneva, sans-serif; backgrou
 .li { height: 58px; margin-bottom: 6px; padding: 0 16px; display: flex; align-items: center; font-size: 22px; background: linear-gradient(#173f88, #0e2d68); white-space: nowrap; }
 .li small { margin-left: auto; padding-left: 10px; color: #ffe14d; font-weight: 700; }
 .empty { font-size: 20px; color: #9fb8e6; padding: 20px 6px; }
-.detail { left: 820px; right: 0; }
+.detail { left: 820px; right: 0; overflow: hidden; }
 
 /* Settings (read-only) */
 .set-body { left: 350px; right: 0; }
@@ -121,8 +121,11 @@ body { font-family: Tahoma, Verdana, "DejaVu Sans", Geneva, sans-serif; backgrou
 .d-title { font-size: 28px; font-weight: 700; color: #ffe14d; text-shadow: 2px 2px 0 #000; }
 .d-meta { font-size: 18px; color: #cfe0ff; margin: 8px 0 12px; }
 .d-desc { font-size: 20px; line-height: 1.35; }
-.d-price { clear: both; margin-top: 20px; padding: 10px 14px; font-size: 22px; font-weight: 700; color: #111; background: linear-gradient(#a6f08b, #3aa51c); border-radius: 4px; display: inline-block; }
-.d-act { font-size: 20px; margin-top: 14px; color: #cfe0ff; }
+/* Price + action: one line pinned to the bottom of the panel; the synopsis is trimmed to fit above it. */
+.detail { padding-bottom: 76px; }
+.d-foot { position: absolute; left: 22px; right: 22px; bottom: 18px; display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+.d-price { padding: 6px 12px; font-size: 18px; font-weight: 700; color: #111; background: linear-gradient(#a6f08b, #3aa51c); border-radius: 4px; }
+.d-act { font-size: 18px; color: #cfe0ff; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- Footer colour keys ---- */
 .keys { position: absolute; left: 60px; right: 60px; bottom: 40px; height: 56px; display: flex; align-items: center; gap: 10px; font-size: 20px; padding: 0 18px;

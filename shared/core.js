@@ -362,7 +362,20 @@
     const h = Math.floor(min / 60), m = min % 60;
     return h ? `${h}h ${m ? m + 'm' : ''}`.trim() : `${m}m`;
   };
-  Core.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  /* Shortens el's text (at a word boundary, ending in "…") until box no longer overflows. */
+  Core.fitText = function (el, box) {
+    if (!el || !box) return;
+    const full = el.textContent, fits = () => box.scrollHeight <= box.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0, hi = full.length;                 // longest prefix that fits
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      el.textContent = full.slice(0, mid).replace(/[\s,;:.\-–—]+\S*$/, '') + '…';
+      if (fits()) lo = mid; else hi = mid - 1;
+    }
+    el.textContent = lo ? full.slice(0, lo).replace(/[\s,;:.\-–—]+\S*$/, '') + '…' : '';
+  };
+  Core.esc = s =>String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   /* Artwork: real image when configured, otherwise a generated gradient poster with the title. */
   Core.art = function (item, cls, opts) {

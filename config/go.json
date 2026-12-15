@@ -11,7 +11,7 @@
     "androidtv": "f46dbda0-be1a-4f51-8566-d61df417ae74"
   },
   "scope": "",
-  "proxy": true,
+  "proxy": false,
   "proxyPath": "/goapi",
   "proxyHosts": [".go.synamedia.com"],
   "homeCategory": "Home",
@@ -22,7 +22,7 @@
     "manufacturer": "Synamedia",
     "model": "Senza",
     "operatingSystemName": "Senza",
-    "applicationVersion": "2.3"
+    "applicationVersion": "2.10"
   },
   "qrLib": "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"
 }

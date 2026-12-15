@@ -23,6 +23,13 @@
 
   /* ---------------- Key routing ---------------- */
   Shell.routeKey = function (name, e) {
+    if (restoring) return true;            // waking up after a UI release: the restore shows the right screen
+    if (swallowUntil) {                    // the key that woke the app only brings the UI back (OK must not pause)
+      const skip = Date.now() < swallowUntil;
+      swallowUntil = 0;
+      if (skip) return true;
+    }
+    wakeUp();                              // a key while in background must bring the UI back
     if (Player.active) return Player.key(name, e);
     if (Shell.screen === 'source') return sourceKey(name, e);
     if (Shell.screen === 'go') return goKey(name, e);
@@ -70,18 +77,44 @@
   Shell.showSource = showSource;
   function renderSource() {
     document.querySelectorAll('.src-card').forEach((c, i) => c.classList.toggle('sel', i === srcSel));
-    $('.src-status').textContent = window.GO && GO.isSignedIn() ? '● Signed in  ·  press 0 to sign out' : '';
+    const st = $('.src-status'), inGo = !!(window.GO && GO.isSignedIn());
+    st.textContent = inGo ? '● Signed in  ·  hold ◀ ▶ 5 s to sign out' : 'Sign in with your phone';
+    st.classList.toggle('out', !inGo);
+  }
+  function signOutGo() {
+    srcSel = SOURCES.indexOf('go');
+    $('.src-status').textContent = 'Signing out…';
+    goConfig().then(() => GO.signOut()).finally(renderSource);
+  }
+  /* Sign-out gesture for remotes without digits: 5 s of continuous ◀ / ▶ activity using both directions
+     (held together, held with key repeat, or alternated). A gap of more than ~1 s starts over. */
+  const SIGNOUT_MS = 5000, WIGGLE_GAP_MS = 1000;
+  let wiggle = null, wiggleTimer = 0;
+  function signOutWiggle(name) {
+    if (!(window.GO && GO.isSignedIn())) return;
+    const now = Date.now();
+    if (!wiggle || now - wiggle.last > WIGGLE_GAP_MS) wiggle = { start: now, last: now, left: false, right: false };
+    wiggle.last = now;
+    wiggle[name] = true;
+    clearTimeout(wiggleTimer);
+    wiggleTimer = setTimeout(() => { wiggle = null; renderSource(); }, WIGGLE_GAP_MS + 50);
+    const held = now - wiggle.start;
+    if (!(wiggle.left && wiggle.right) || held < 800) return;
+    if (held >= SIGNOUT_MS) { clearTimeout(wiggleTimer); wiggle = null; signOutGo(); return; }
+    const n = Math.round(held / SIGNOUT_MS * 10);
+    $('.src-status').textContent = `Signing out  ${'▮'.repeat(n)}${'▯'.repeat(10 - n)}  keep going`;
   }
   function sourceKey(name, e) {
     if (name === 'left' || name === 'up') { srcSel = 0; renderSource(); }
     else if (name === 'right' || name === 'down') { srcSel = 1; renderSource(); }
     else if (name === 'digit') {
       const k = +e.key;
-      if (k === 0 && SOURCES[srcSel] === 'go' && GO.isSignedIn()) { goConfig().then(() => GO.signOut()).finally(renderSource); }
+      if (k === 0 && SOURCES[srcSel] === 'go' && GO.isSignedIn()) signOutGo();   // keyboards: 0 still works
       else if (k >= 1 && k <= SOURCES.length) { srcSel = k - 1; renderSource(); chooseSource(SOURCES[srcSel]); }
     }
     else if (name === 'ok') chooseSource(SOURCES[srcSel]);
     else if (name === 'back' && Shell.source) closeSource();
+    if (name === 'left' || name === 'right') signOutWiggle(name);   // after the redraw, so the progress shows
     return true;
   }
   function chooseSource(src) {
@@ -349,6 +382,130 @@
     }
   }
 
+  /* ---------------- Senza lifecycle: background, UI release, restore ----------------
+   * After some time in background Senza shuts the browser down ("UI release"): video keeps
+   * playing on the device, and the next key press starts this app again from scratch with
+   * lifecycle.connectReason === 'ui_release'. The app then has to rebuild the screen the viewer
+   * left, call uiReady() and moveToForeground(). Otherwise the UI stays hidden and keys seem dead.
+   * State is kept in sessionStorage, which survives the release.
+   */
+  const STATE_KEY = 'senza.dial.state', CAT_KEY = 'senza.dial.catalog';
+  let restoring = false, swallowUntil = 0;
+
+  function lifecycleState() { try { return Shell.senza ? Shell.senza.lifecycle.state : null; } catch (e) { return null; } }
+  function wakeUp() {
+    const st = lifecycleState();
+    if (st === 'background' || st === 'inTransitionToBackground') {
+      try { Shell.senza.lifecycle.moveToForeground(); } catch (e) { console.warn('[Shell] moveToForeground', e); }
+    }
+  }
+
+  function saveState(why) {
+    try {
+      const it = Player.active && Player.item;
+      const st = {
+        v: 1, t: Date.now(), why,
+        source: Shell.source, era: Shell.era && Shell.era.id,
+        play: it ? {
+          id: it.id, live: !!it.live, theme: Player.opts && Player.opts.theme,
+          pos: Math.floor((Player.video && Player.video.currentTime) || 0),
+          session: Player._session && Player._session.id
+        } : null
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+      if (Shell.source === 'go' && Shell.catalogJSON && sessionStorage.getItem(CAT_KEY + '.len') !== String(Shell.catalogJSON.length)) {
+        try {
+          sessionStorage.setItem(CAT_KEY, Shell.catalogJSON);
+          sessionStorage.setItem(CAT_KEY + '.len', String(Shell.catalogJSON.length));
+        } catch (e) { sessionStorage.removeItem(CAT_KEY); sessionStorage.removeItem(CAT_KEY + '.len'); } // too big: rebuilt on restore
+      }
+    } catch (e) { console.warn('[Shell] saveState', e); }
+  }
+  function readState() {
+    try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function watchLifecycle(s) {
+    const lc = s.lifecycle;
+    try {
+      lc.addEventListener('onstatechange', e => {
+        console.info('[Shell] lifecycle state →', e.state);
+        if (e.state === 'background' || e.state === 'inTransitionToBackground') saveState(e.state);
+      });
+      // Entering 'suspended' is only announced here (no onstatechange): save while we still can.
+      lc.addEventListener('beforestatechange', e => {
+        console.info('[Shell] lifecycle before →', e.state, e.isSystemTriggered ? '(system)' : '');
+        if (e.state === 'suspended' || e.state === 'background') saveState('before-' + e.state);
+      });
+    } catch (e) { console.warn('[Shell] lifecycle listeners', e); }
+    try {
+      const c = lc.getConfiguration && lc.getConfiguration();
+      Promise.resolve(c).then(c => c && console.info('[Shell] lifecycle configuration', JSON.stringify(c))).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  const waitFor = (test, ms) => new Promise(res => {
+    const until = Date.now() + ms;
+    (function poll() { const v = test(); if (v || Date.now() > until) res(v); else setTimeout(poll, 150); })();
+  });
+
+  /* Rebuilds source → era → playback from the saved state. Resolves true when something was restored. */
+  async function restoreAfterRelease(st) {
+    if (!st || !st.source) return false;
+    console.info('[Shell] restoring after UI release', JSON.stringify(st));
+    let json = null;
+    if (st.source === 'go') {
+      await goConfig();
+      if (!GO.isSignedIn()) return false;
+      await GO.boot(() => {});                         // new API session for this page
+      if (st.play && st.play.session) GO.releaseSession(st.play.session, st.play.pos); // the old page's session
+      json = sessionStorage.getItem(CAT_KEY);
+      if (!json) {
+        const base = await Core.loadJSON('config/catalog.json').catch(() => ({}));
+        json = JSON.stringify(await GO.loadCatalog(() => {}, base));
+      }
+    }
+    pendingEra = Shell.eras.find(e => e.id === st.era) || null;
+    if (pendingEra) select(Shell.eras.indexOf(pendingEra));
+    useSource(st.source, json);
+    if (!st.play) return true;
+
+    // Play through the era's Core so Back from the player lands in the era, as before.
+    const w = await waitFor(() => { const f = Shell.era && frameWin(); return f && f.Core && f.Core.catalog ? f : null; }, 15000);
+    const C = w ? w.Core : null, cat = C && C.catalog;
+    const src = cat && cat.byId[st.play.id];
+    if (!src) return true;
+    if (st.play.live) C.play(C.channelItem(src), { playlist: cat.channels.map(C.channelItem), theme: st.play.theme });
+    else C.play(C.vodItem(src), { theme: st.play.theme });  // VOD resumes from its saved progress
+    return true;
+  }
+
+  async function startSenza(s) {
+    const lc = s.lifecycle;
+    let reason = null, trigger = null;
+    try { reason = lc.connectReason; trigger = lc.triggerEvent; } catch (e) { /* ignore */ }
+    console.info('[Shell] connectReason:', reason, trigger ? JSON.stringify(trigger) : '');
+    watchLifecycle(s);
+    const st = readState();
+    if (reason === 'ui_release' && st) {
+      restoring = true;
+      Player.holdForeground = true;
+      // Senza waits for uiReady() before delivering the waking key; don't keep it waiting too long.
+      await Promise.race([
+        restoreAfterRelease(st).catch(e => { console.warn('[Shell] restore failed', e); return false; }),
+        new Promise(res => setTimeout(res, 8000))
+      ]);
+      restoring = false;
+      Player.holdForeground = false;
+      if (trigger && trigger.type === 'keyPressEvent') swallowUntil = Date.now() + 2000;
+    }
+    try { s.uiReady(); } catch (e) { console.warn(e); }
+    // Whatever woke us up (key, alarm, playback event), show the UI; the player OSD hides it again later.
+    try { if (lc.state !== 'foreground' && lc.state !== 'inTransitionToForeground') lc.moveToForeground(); }
+    catch (e) { console.warn('[Shell] moveToForeground', e); }
+    if (Player.active) Player.showOsd();
+  }
+
   /* ---------------- Boot ---------------- */
   async function boot() {
     Core.fitStage();
@@ -362,6 +519,8 @@
     Shell.cfg = cfg;
     Shell.eras = cfg.eras;
     if (cfg.player && cfg.player.osdTimeoutMs) Player.osdTimeoutMs = cfg.player.osdTimeoutMs;
+    if (cfg.player && cfg.player.frameMode) Player.frameMode = cfg.player.frameMode;
+    if (cfg.player && cfg.player.drmLicence) Player.drmLicence = cfg.player.drmLicence;    // Senza DRM: remoteOnly | both   // 4:3 eras on Senza: videoRect | foreground | off
     $('#attract-title').textContent = cfg.title || '';
     $('#attract-sub').textContent = cfg.subtitle || '';
     setVersion();
@@ -388,7 +547,7 @@
     const s = await initSenza(cfg.senza);
     Shell.senza = s;
     Player.senza = s;
-    if (s) { try { s.uiReady(); } catch (e) { console.warn(e); } }
+    if (s) await startSenza(s);
     else {
       // Desktop browser: warm up shaka-player so the first HLS/DASH play starts quickly.
       if (cfg.desktopFallback && cfg.desktopFallback.shaka) Player.shakaUrl = cfg.desktopFallback.shaka;

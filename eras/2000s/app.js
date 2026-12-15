@@ -177,8 +177,11 @@
       <div class="d-title">${esc(v.title)}</div>
       <div class="d-meta">${v.year} &nbsp;|&nbsp; ${esc(v.rating)} &nbsp;|&nbsp; ${v.runtime} min</div>
       <div class="d-desc">${esc(v.synopsis)}</div>
-      <div class="d-price">${r ? `RENTED — ${hrs} hours left` : v.price ? `Rent for ${CUR}${v.price.toFixed(2)} · 48 hrs` : 'FREE TO WATCH'}</div>
-      <div class="d-act">Press <b>OK</b> to ${r || !v.price ? 'watch' : 'rent'}</div>`;
+      <div class="d-foot">
+        <span class="d-price">${r ? `RENTED — ${hrs} hours left` : v.price ? `Rent for ${CUR}${v.price.toFixed(2)} · 48 hrs` : 'FREE TO WATCH'}</span>
+        <span class="d-act">Press <b>OK</b> to ${r || !v.price ? 'watch' : 'rent'}</span>
+      </div>`;
+    Core.fitText($('#detail .d-desc'), $('#detail'));   // long GO synopses end in "…"
   }
   function chooseMovie(v) {
     if (rented(v.id) || !v.price) return Core.play(Core.vodItem(v));
