@@ -14,13 +14,18 @@
 
   const Shell = {
     cfg: null, eras: [], sel: 0, era: null, dialOpen: true, senza: null,
-    player: window.Player
+    player: window.Player,
+    screen: null,        // 'source' | 'go' while a pre-dial screen is up
+    source: null,        // 'mock' | 'go'
+    catalogJSON: null    // live catalog for the eras (Core.loadCatalog reads it); null = bundled demo file
   };
   window.Shell = Shell;
 
   /* ---------------- Key routing ---------------- */
   Shell.routeKey = function (name, e) {
     if (Player.active) return Player.key(name, e);
+    if (Shell.screen === 'source') return sourceKey(name, e);
+    if (Shell.screen === 'go') return goKey(name, e);
     if (Shell.dialOpen) return dialKey(name, e);
     const w = frameWin();
     if (w && w.Core) return w.Core.dispatch(name, e);
@@ -37,7 +42,164 @@
     else if (name === 'right' || name === 'up') select(Math.min(n - 1, Shell.sel + 1));
     else if (name === 'digit') { const i = +e.key - 1; if (i >= 0 && i < n) { select(i); launch(Shell.eras[i]); } }
     else if (name === 'ok') launch(Shell.eras[Shell.sel]);
-    else if (name === 'back' && Shell.era) hideDial();
+    else if (name === 'back') showSource();   // OK on the running era goes back into it
+    return true;
+  }
+
+  /* ---------------- Step 1: content source ---------------- */
+  const SOURCES = ['mock', 'go'];
+  let srcSel = 0;
+  function showSource() {
+    cancelGo();
+    Shell.screen = 'source';
+    Shell.dialOpen = false;
+    $('#dial').classList.remove('open');
+    $('#go-screen').classList.add('hidden');
+    $('#source').classList.remove('hidden');
+    srcSel = Math.max(0, SOURCES.indexOf(Shell.source || Core.store.get('lastSource', 'mock')));
+    $('.src-back').classList.toggle('hidden', !Shell.source);
+    renderSource();
+    if (window.GO) goConfig().then(renderSource, () => {});   // init drops a login from an old softwareId
+  }
+  /* Back on the source screen: return to the dial with the current source (the running era stays). */
+  function closeSource() {
+    Shell.screen = null;
+    $('#source').classList.add('hidden');
+    showDial();
+  }
+  Shell.showSource = showSource;
+  function renderSource() {
+    document.querySelectorAll('.src-card').forEach((c, i) => c.classList.toggle('sel', i === srcSel));
+    $('.src-status').textContent = window.GO && GO.isSignedIn() ? '● Signed in  ·  press 0 to sign out' : '';
+  }
+  function sourceKey(name, e) {
+    if (name === 'left' || name === 'up') { srcSel = 0; renderSource(); }
+    else if (name === 'right' || name === 'down') { srcSel = 1; renderSource(); }
+    else if (name === 'digit') {
+      const k = +e.key;
+      if (k === 0 && SOURCES[srcSel] === 'go' && GO.isSignedIn()) { goConfig().then(() => GO.signOut()).finally(renderSource); }
+      else if (k >= 1 && k <= SOURCES.length) { srcSel = k - 1; renderSource(); chooseSource(SOURCES[srcSel]); }
+    }
+    else if (name === 'ok') chooseSource(SOURCES[srcSel]);
+    else if (name === 'back' && Shell.source) closeSource();
+    return true;
+  }
+  function chooseSource(src) {
+    if (src === 'go') {
+      if (Shell.source === 'go' && Shell.catalogJSON) return useSource('go', Shell.catalogJSON);
+      return startGo();
+    }
+    useSource('mock', null);
+  }
+  /* Switches the eras to a catalog. A different source unloads the running era. */
+  function useSource(src, json) {
+    if (Shell.source !== src || Shell.catalogJSON !== json) {
+      if (Shell.era) {
+        $('#app').src = 'about:blank';
+        Shell.era = null;
+        document.body.classList.remove('has-app');
+        $('#attract').classList.remove('gone');
+      }
+    }
+    Shell.source = src;
+    Shell.catalogJSON = json;
+    Core.store.set('lastSource', src);
+    Shell.screen = null;
+    $('#source').classList.add('hidden');
+    $('#go-screen').classList.add('hidden');
+    setVersion();
+    showDial();
+    if (pendingEra) { const era = pendingEra; pendingEra = null; launch(era); }
+  }
+  let pendingEra = null;
+  function setVersion() {
+    const v = Shell.cfg && Shell.cfg.version ? 'v' + Shell.cfg.version : '';
+    const s = Shell.source === 'go' ? (goCfg && goCfg.label) || 'Synamedia GO' : Shell.source === 'mock' ? 'Demo library' : '';
+    $('#version').textContent = [v, s].filter(Boolean).join('  ·  ');
+  }
+
+  /* ---------------- Step 1b: Synamedia GO sign-in + catalog ---------------- */
+  let goCfg = null, goPoll = null, goTick = 0, goRun = 0;
+  async function goConfig() {
+    if (!goCfg) { goCfg = await Core.loadJSON('config/go.json'); GO.init(goCfg); }
+    return goCfg;
+  }
+  function goState(st) { $('#go-screen').dataset.state = st; }
+  function cancelGo() {
+    goRun++;
+    if (goPoll) { goPoll.cancel(); goPoll = null; }
+    clearInterval(goTick);
+  }
+  async function startGo() {
+    cancelGo();
+    Shell.screen = 'go';
+    $('#source').classList.add('hidden');
+    $('#go-screen').classList.remove('hidden');
+    goState('busy'); $('#go-busy').textContent = 'Connecting…';
+    try { await goConfig(); } catch (e) { return goFail(e); }
+    if (GO.isSignedIn()) goConnect(); else goState('intro');
+  }
+  async function goLogin() {
+    const run = ++goRun;
+    goState('busy'); $('#go-busy').textContent = 'Preparing sign-in…';
+    try {
+      const da = await GO.startDeviceLogin();
+      if (run !== goRun) return;
+      await showQr(da);
+      if (run !== goRun) return;
+      goPoll = GO.pollDeviceLogin(da);
+      await goPoll.promise;
+      goPoll = null; clearInterval(goTick);
+      if (run === goRun) goConnect();
+    } catch (e) { if (run === goRun) goFail(e); }
+  }
+  async function showQr(da) {
+    const target = da.verification_uri_complete || da.verification_uri;
+    try {
+      if (!window.qrcode) await loadScript(goCfg.qrLib, 8000);
+      const qr = qrcode(0, 'M');
+      qr.addData(target); qr.make();
+      $('#go-qr').innerHTML = `<img alt="Sign-in QR code" src="${qr.createDataURL(8, 0)}">`;
+    } catch (e) { $('#go-qr').innerHTML = '<small style="color:#333">QR unavailable — use the code</small>'; }
+    $('#go-uri').textContent = String(da.verification_uri || '').replace(/^https?:\/\//, '');
+    $('#go-code').textContent = da.user_code || '';
+    const until = Date.now() + (da.expires_in || 600) * 1000;
+    const tick = () => {
+      const s = Math.max(0, Math.round((until - Date.now()) / 1000));
+      $('#go-left').textContent = `code valid for ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    };
+    clearInterval(goTick); tick(); goTick = setInterval(tick, 1000);
+    goState('qr');
+  }
+  async function goConnect() {
+    const run = ++goRun;
+    goState('busy');
+    const progress = msg => { if (run === goRun) $('#go-busy').textContent = msg; };
+    try {
+      await GO.boot(progress);
+      const base = await Core.loadJSON('config/catalog.json').catch(() => ({}));
+      const cat = await GO.loadCatalog(progress, base);
+      if (run !== goRun) return;
+      if (!cat.vod.length && !cat.channels.length) throw new Error('The GO catalog came back empty.');
+      console.info('[Shell] GO catalog:', cat.vod.length, 'titles,', cat.channels.length, 'channels,', cat.collections.length, 'rails');
+      useSource('go', JSON.stringify(cat));
+    } catch (e) {
+      if (run !== goRun) return;
+      console.warn('[Shell] GO', e);
+      if (e.loginRequired) goState('intro'); else goFail(e);
+    }
+  }
+  function goFail(e) {
+    $('#go-error').textContent = (e && e.message) || String(e);
+    goState('error');
+  }
+  function goKey(name) {
+    const st = $('#go-screen').dataset.state;
+    if (name === 'back') { showSource(); return true; }
+    if (name === 'ok') {
+      if (st === 'intro') goLogin();
+      else if (st === 'error') { if (GO.isSignedIn()) goConnect(); else goState('intro'); }
+    }
     return true;
   }
 
@@ -202,15 +364,26 @@
     if (cfg.player && cfg.player.osdTimeoutMs) Player.osdTimeoutMs = cfg.player.osdTimeoutMs;
     $('#attract-title').textContent = cfg.title || '';
     $('#attract-sub').textContent = cfg.subtitle || '';
-    $('#version').textContent = cfg.version ? 'v' + cfg.version : '';
+    setVersion();
     buildDial();
+    $('#source').addEventListener('click', e => {
+      const c = e.target.closest('.src-card');
+      if (c) { srcSel = SOURCES.indexOf(c.dataset.src); renderSource(); chooseSource(c.dataset.src); }
+    });
+    Player.resolve = item => GO.playback(item); // GO items get a play session (stream + DRM) first
 
     const q = new URLSearchParams(location.search);
     const want = q.get('era') || cfg.startEra;
     const last = Core.store.get('lastEra', null);
     const idx = Math.max(0, Shell.eras.findIndex(e => e.id === (want || last)));
     select(idx);
-    if (want && Shell.eras[idx].id === want) launch(Shell.eras[idx]);
+    if (want && Shell.eras[idx].id === want) pendingEra = Shell.eras[idx];
+    // ?source=mock|go skips the choice screen; a bare ?era= link keeps working with the demo library.
+    const qs = q.get('source');
+    if (q.get('go') === 'signout') goConfig().then(() => GO.signOut()).catch(() => {});
+    if (qs === 'go') startGo();
+    else if (qs === 'mock' || pendingEra) useSource('mock', null);
+    else showSource();
 
     const s = await initSenza(cfg.senza);
     Shell.senza = s;

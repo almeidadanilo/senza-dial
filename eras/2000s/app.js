@@ -11,7 +11,7 @@
     { id: 'nownext', label: 'Now & Next', icon: '▶', info: 'See what is showing right now and coming up next on every channel.' },
     { id: 'movies', label: 'Movies on Demand', icon: '★', info: 'Rent the latest blockbusters. Watch as many times as you like for 48 hours.' },
     { id: 'tv', label: 'Watch TV', icon: '◉', info: 'Return to full-screen television.' },
-    { id: 'settings', label: 'Settings', icon: '⚙', info: 'Parental control, audio language and picture format.', disabled: true },
+    { id: 'settings', label: 'Settings', icon: '⚙', info: 'Your preferences, registered devices and this set-top box.' },
     { id: 'help', label: 'Help', icon: '?', info: 'Call customer services on 0800 000 000 (demo).', disabled: true }
   ];
 
@@ -19,8 +19,8 @@
   function show(v) {
     view = v;
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('hidden', el.id !== 'v-' + v));
-    $('#crumb').textContent = { menu: 'Main Menu', guide: 'TV Guide', nownext: 'Now & Next', movies: 'Movies on Demand' }[v];
-    ({ menu: enterMenu, guide: enterGuide, nownext: enterNowNext, movies: enterMovies })[v]();
+    $('#crumb').textContent = { menu: 'Main Menu', guide: 'TV Guide', nownext: 'Now & Next', movies: 'Movies on Demand', settings: 'Settings' }[v];
+    ({ menu: enterMenu, guide: enterGuide, nownext: enterNowNext, movies: enterMovies, settings: enterSettings })[v]();
   }
 
   /* ---------------- Main menu ---------------- */
@@ -129,6 +129,14 @@
       { id: 'new', label: 'New Releases', items: cat.vod.filter(v => v.isNew) },
       { id: 'top', label: 'Top 10', items: cat.collection('trending') }
     ];
+    if (cat.source === 'go') {
+      // Live GO catalog: entitlement is handled by GO, so no pay-per-view split; use its biggest genres.
+      const count = {};
+      cat.vod.forEach(v => v.genres.forEach(g => { count[g] = (count[g] || 0) + 1; }));
+      Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 8).forEach(g =>
+        list.push({ id: g, label: g, items: cat.vod.filter(v => v.genres.includes(g)) }));
+      return list.filter(c => c.items.length);
+    }
     ['Action', 'Animation', 'Comedy', 'Drama', 'Sci-Fi', 'Thriller', 'Family', 'Documentary', 'Motoring'].forEach(g => {
       const items = cat.vod.filter(v => v.genres.includes(g) && v.price > 0);
       if (items.length) list.push({ id: g, label: g, items });
@@ -142,6 +150,12 @@
     cats = categories();
     $('#cats').innerHTML = cats.map((c, i) => `<div class="li" data-focus data-i="${i}">${esc(c.label)}<small>${c.items.length}</small></div>`).join('');
     Core.resetTrack($('#cats'));
+    if (!cats.length) {
+      $('#titles').innerHTML = ''; $('#cat-title').textContent = 'Titles';
+      $('#detail').innerHTML = `<div class="d-title">No movies available</div><div class="d-desc">${cat.source === 'go'
+        ? 'Synamedia GO returned no on-demand titles for this device type.' : 'The library is empty.'}</div>`;
+      return;
+    }
     Core.focus.set($('#cats').children[0]);
   }
   function fillTitles(c) {
@@ -180,6 +194,30 @@
       detail(v);
       setTimeout(() => Core.play(Core.vodItem(v)), 700);
     });
+  }
+
+  /* ---------------- Settings (read-only) ---------------- */
+  let sets = [], curSet = null;
+  function enterSettings() {
+    sets = Core.settingsOf(cat);
+    curSet = null;
+    $('#sets').innerHTML = sets.map((s, i) => `<div class="li" data-focus data-i="${i}">${esc(s.title)}</div>`).join('');
+    Core.resetTrack($('#sets'));
+    Core.focus.set($('#sets').children[0]);
+  }
+  function fillSet(s) {
+    if (curSet === s) return;
+    curSet = s;
+    $('#set-title').textContent = s.title;
+    $('#set-intro').textContent = s.intro || '';
+    $('#set-rows').innerHTML = (s.rows || []).map(r => {
+      // Long values (ids) take the whole value column; their note moves next to the label.
+      const long = String(r.value).length > 28;
+      const label = esc(r.label) + (long && r.note ? ` <em>(${esc(r.note)})</em>` : '');
+      return `<div class="set-row ${r.current ? 'current' : ''} ${long ? 'is-long' : ''}" data-focus><b>${label}</b><span${long ? ' class="long"' : ''}>${esc(r.value)}</span>${!long && r.note ? `<small>${esc(r.note)}</small>` : ''}</div>`;
+    }).join('') || '<div class="empty">No information available</div>';
+    $('#set-rows')._last = null;
+    Core.resetTrack($('#set-rows'));
   }
 
   /* ---------------- Dialog / toast ---------------- */
@@ -227,7 +265,7 @@
     else if (view === 'movies') {
       if (el.closest('#cats')) fillTitles(cats[+el.dataset.i]);
       else if (el.closest('#titles')) detail(cat.byId[el.dataset.id]);
-    }
+    } else if (view === 'settings' && el.closest('#sets')) fillSet(sets[+el.dataset.i]);
   };
 
   document.addEventListener('select', e => {
@@ -245,6 +283,7 @@
     } else if (el.classList.contains('nn-row')) watch(cat.channels[+el.dataset.i]);
     else if (el.closest('#cats')) { const first = $('#titles [data-focus]'); if (first) Core.focus.set(first); }
     else if (el.closest('#titles')) chooseMovie(cat.byId[el.dataset.id]);
+    else if (el.closest('#sets')) { const first = $('#set-rows [data-focus]'); if (first) Core.focus.set(first); }
   });
 
   Core.onKey = function (name) {
@@ -258,6 +297,12 @@
     }
     if (view === 'movies' && name === 'right' && Core.focus.current.closest('#cats')) {
       const first = $('#titles [data-focus]'); if (first) Core.focus.restore($('#titles'), first); return true;
+    }
+    if (view === 'settings' && name === 'left' && Core.focus.current.closest('#set-rows')) {
+      Core.focus.restore($('#sets')); return true;
+    }
+    if (view === 'settings' && name === 'right' && Core.focus.current.closest('#sets')) {
+      const first = $('#set-rows [data-focus]'); if (first) Core.focus.set(first); return true;
     }
     return false;
   };

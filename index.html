@@ -29,9 +29,64 @@
         <div class="ec-year"></div>
         <div class="ec-name"></div>
         <div class="ec-blurb"></div>
-        <div class="ec-hint"><kbd>◀</kbd><kbd>▶</kbd> turn the dial &nbsp;·&nbsp; <kbd>OK</kbd> launch</div>
+        <div class="ec-hint"><kbd>◀</kbd><kbd>▶</kbd> turn the dial &nbsp;·&nbsp; <kbd>OK</kbd> launch &nbsp;·&nbsp; <kbd>Back</kbd> change content</div>
       </div>
       <svg id="dial-svg" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+    </div>
+
+    <!-- Step 1: where the content comes from -->
+    <div id="source" class="screen">
+      <div class="src-head">
+        <h1>Choose the content</h1>
+        <p>Same device, same four eras: pick where the library and channels come from.</p>
+      </div>
+      <div class="src-cards">
+        <div class="src-card" data-src="mock">
+          <div class="src-ico">▦</div>
+          <b>Demo library</b>
+          <span>Built-in sample movies, channels and guide. Works anywhere, no sign-in.</span>
+        </div>
+        <div class="src-card" data-src="go">
+          <div class="src-ico go">GO</div>
+          <b>Synamedia GO</b>
+          <span>The real catalog, live channels and EPG from your GO tenant. Sign in with your phone.</span>
+          <em class="src-status"></em>
+        </div>
+      </div>
+      <div class="src-hint"><kbd>◀</kbd><kbd>▶</kbd> choose &nbsp;·&nbsp; <kbd>OK</kbd> continue<span class="src-back"> &nbsp;·&nbsp; <kbd>Back</kbd> return to the dial</span></div>
+    </div>
+
+    <!-- Step 1b: Synamedia GO sign-in and catalog loading -->
+    <div id="go-screen" class="screen hidden">
+      <div class="go-panel">
+        <div class="go-brand"><span class="src-ico go">GO</span> Synamedia GO</div>
+        <div class="go-state" data-state="intro">
+          <h2>Connect this TV to Synamedia GO</h2>
+          <p>You will sign in on your phone. Nothing to type on the TV.</p>
+          <div class="go-cta"><kbd>OK</kbd> Start sign-in</div>
+        </div>
+        <div class="go-state" data-state="qr">
+          <div class="go-qr-row">
+            <div class="go-qr" id="go-qr"></div>
+            <div class="go-qr-text">
+              <h2>Scan to sign in</h2>
+              <p>Or go to <b id="go-uri"></b><br>and enter this code:</p>
+              <div class="go-code" id="go-code"></div>
+              <p class="go-wait"><span class="go-dots"><i></i><i></i><i></i></span> Waiting for you to sign in · <span id="go-left"></span></p>
+            </div>
+          </div>
+        </div>
+        <div class="go-state" data-state="busy">
+          <div class="go-spinner"></div>
+          <h2 id="go-busy">Connecting…</h2>
+        </div>
+        <div class="go-state" data-state="error">
+          <h2>Something went wrong</h2>
+          <p id="go-error"></p>
+          <div class="go-cta"><kbd>OK</kbd> Try again</div>
+        </div>
+        <div class="go-foot"><kbd>Back</kbd> choose another source</div>
+      </div>
     </div>
 
     <!-- Transition curtain between eras -->
@@ -43,6 +98,7 @@
 
   <script src="shared/core.js"></script>
   <script src="shared/player.js"></script>
+  <script src="shared/go.js"></script>
   <script src="shell/shell.js"></script>
 </body>
 </html>

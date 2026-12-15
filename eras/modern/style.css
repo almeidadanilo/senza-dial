@@ -59,6 +59,7 @@ body { font-family: "Outfit", "Inter", sans-serif; }
 .cf-shine { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.18), transparent 40%); pointer-events: none; }
 .cf .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
 .cf .pv.on { opacity: 1; }
+.cf-empty { position: absolute; left: 600px; top: 120px; width: 720px; text-align: center; font-size: 34px; color: rgba(255,255,255,.55); }
 .cf.center.focused { box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 0 80px color-mix(in srgb, var(--glow-b) 60%, transparent), 0 40px 90px rgba(0,0,0,.6); }
 .cf.bump { animation: bump .3s; }
 @keyframes bump { 50% { margin-left: 14px; } }

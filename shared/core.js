@@ -192,6 +192,10 @@
       const vw = vp.clientWidth, w = el.offsetWidth, ext = Math.max(track.scrollWidth, track.offsetWidth);
       let tx = track._tx;
       if (start) tx = -(pos.x - pad);
+      else if (w + 2 * pad > vw) {
+        // Wider than the viewport (e.g. a long guide cell): keep it if it already fills the view, else show its start.
+        if (!(pos.x <= -tx && pos.x + w >= -tx + vw)) tx = -(pos.x - pad);
+      }
       else if (pos.x - pad < -tx) tx = -(pos.x - pad);
       else if (pos.x + w + pad > -tx + vw) tx = -(pos.x + w + pad - vw);
       track._tx = Math.min(0, Math.max(tx, -Math.max(0, ext - vw + (start ? 0 : 0))));
@@ -219,8 +223,52 @@
     });
   };
 
+  /* Read-only settings sections (Preferences / Manage Devices / My Device). GO fills cat.settings from the
+     account; the demo library shows these sample values. Shape: [{ id, title, intro?, rows: [{ label, value, note?, current? }] }] */
+  /* Senza SDK device info, only when the shell runs on a real Senza device (Shell.senza is set in E2E mode). */
+  Core.senzaDeviceInfo = function () {
+    try {
+      const s = Core.shell && Core.shell.senza;
+      return (s && s.deviceManager && s.deviceManager.deviceInfo) || null;
+    } catch (e) { return null; }
+  };
+  Core.settingsOf = function (cat) {
+    const base = cat && Array.isArray(cat.settings) && cat.settings.length ? cat.settings : DEMO_SETTINGS;
+    const info = Core.senzaDeviceInfo();
+    if (!info || !info.deviceId) return base;
+    // On a Senza device the Device ID comes from the SDK; keep the GO one as its own row.
+    return base.map(sec => sec.id !== 'mydevice' ? sec : Object.assign({}, sec, {
+      rows: sec.rows.flatMap(r => r.key !== 'deviceId' ? [r] : [
+        { key: 'deviceId', label: 'Device ID', value: info.deviceId, note: 'Senza SDK' },
+        Object.assign({}, r, { key: 'goDeviceId', label: 'GO device ID', note: '' })
+      ])
+    }));
+  };
+  const DEMO_SETTINGS = (function () {
+    return [
+      { id: 'preferences', title: 'Preferences', rows: [
+        { label: 'Profile', value: 'Living room', note: 'Adults' }, { label: 'Menu language', value: 'English' },
+        { label: 'Audio language', value: 'English' }, { label: 'Subtitles language', value: 'English' },
+        { label: 'Show subtitles', value: 'Off' }, { label: 'Closed captions', value: 'Off', note: 'CC1' },
+        { label: 'Parental rating limit', value: '16+' }, { label: 'Purchase protection', value: 'On', note: 'PIN before buying on demand' },
+        { label: 'Autoplay next episode', value: 'On' }, { label: 'Personalised recommendations', value: 'On' }] },
+      { id: 'devices', title: 'Manage Devices', intro: '3 of 5 devices registered (demo)', rows: [
+        { label: 'Living room TV', value: 'Senza Device', note: 'Added 2 Jan 2026', current: true },
+        { label: 'Kitchen tablet', value: 'Android Tablet', note: 'Added 14 Mar 2026' },
+        { label: 'Laptop', value: 'Chrome Browser', note: 'Added 9 Sep 2026' }] },
+      { id: 'mydevice', title: 'My Device', rows: [
+        { label: 'Platform', value: 'Senza Device' }, { label: 'Device name', value: 'Living room TV' },
+        { label: 'Model', value: 'Synamedia Senza' }, { label: 'Operating system', value: 'Senza' },
+        { label: 'DRM', value: 'Widevine' }, { label: 'Disk space (recordings)', value: '12% used', note: '30 h quota' },
+        { label: 'Household ID', value: 'demo-household-0001' }, { label: 'Profile ID', value: 'demo-household-0001_0' },
+        { key: 'deviceId', label: 'Device ID', value: 'demo-device-0001', note: 'demo' }] }
+    ];
+  })();
+
   Core.loadCatalog = async function () {
-    const cat = await Core.loadJSON('config/catalog.json');
+    // The shell may hold a live catalog (e.g. Synamedia GO) as JSON; otherwise use the bundled demo file.
+    const live = Core.shell && Core.shell.catalogJSON;
+    const cat = live ? JSON.parse(live) : await Core.loadJSON('config/catalog.json');
     cat.byId = {};
     cat.vod.forEach(v => { cat.byId[v.id] = v; v.type = 'vod'; });
     cat.channels.sort((a, b) => a.number - b.number);
@@ -234,8 +282,22 @@
     return cat;
   };
 
-  /* EPG: each channel repeats its "schedule" pattern from local midnight (+offset minutes). */
+  /* EPG: real events (ch.events, e.g. from GO) with "No information" filling the gaps, or the
+     demo "schedule" pattern repeated from local midnight (+offset minutes). */
   Core.schedule = function (ch, from, to) {
+    if (ch.events) {
+      const out = [], gap = (s, e) => out.push({ title: 'No information', genre: '', desc: '', start: s, end: e, channel: ch, id: ch.id + '@' + s, filler: true });
+      let t = from;
+      for (const ev of ch.events) {
+        if (ev.end <= t) continue;
+        if (ev.start >= to) break;
+        if (ev.start > t) gap(t, ev.start);
+        out.push(Object.assign({}, ev, { channel: ch, id: ch.id + '@' + ev.start }));
+        t = ev.end;
+      }
+      if (t < to) gap(t, Math.max(to, t + 3600000));
+      return out;
+    }
     const pat = ch.schedule || [];
     const cycle = pat.reduce((s, p) => s + p.dur, 0);
     if (!cycle) return [];
@@ -257,9 +319,9 @@
   Core.progressOf = p => p ? Math.max(0, Math.min(1, (Date.now() - p.start) / (p.end - p.start))) : 0;
 
   /* Playable item for the shared Player */
-  Core.vodItem = v => ({ id: v.id, title: v.title, subtitle: [v.year, v.genres.join(' · '), v.rating].filter(Boolean).join('  ·  '), stream: v.stream, image: v.image, live: false });
+  Core.vodItem = v => ({ id: v.id, title: v.title, subtitle: [v.year, v.genres.join(' · '), v.rating].filter(Boolean).join('  ·  '), stream: v.stream, image: v.image, live: false, go: v.go });
   Core.channelItem = ch => ({
-    id: ch.id, title: ch.name, number: ch.number, stream: ch.stream, image: ch.image, live: true, trueLive: !!ch.trueLive, color: ch.color,
+    id: ch.id, title: ch.name, number: ch.number, stream: ch.stream, image: ch.image, live: true, trueLive: !!ch.trueLive, color: ch.color, go: ch.go,
     info: () => Core.nowNext(ch)
   });
   Core.play = function (item, opts) {
@@ -328,11 +390,16 @@
   /* Boot helper: fit stage, load catalog, run app; show a readable error if config fails. */
   Core.boot = function (start) {
     Core.fitStage();
-    Core.loadCatalog().then(start).catch(err => {
+    let loaded = false;
+    Core.loadCatalog().then(cat => { loaded = true; return start(cat); }).catch(err => {
       console.error(err);
+      // A half-started app must not keep handling keys: drop its handler so Back reaches Core.exit (→ dial).
+      Core.onKey = null;
+      const what = loaded ? 'This screen could not start' : 'Could not load the catalog';
+      const hint = loaded ? '' : (location.protocol === 'file:' ? '<br>Serve this folder over HTTP (file:// is not supported).' : '');
       document.body.insertAdjacentHTML('beforeend',
-        `<div style="position:fixed;inset:0;display:grid;place-items:center;font:24px sans-serif;color:#fff;background:#300;text-align:center;padding:40px">
-          Could not load config/catalog.json<br><small>${Core.esc(err.message)}<br>Serve this folder over HTTP (file:// is not supported).</small></div>`);
+        `<div style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;font:24px sans-serif;color:#fff;background:#300;text-align:center;padding:40px">
+          <div>${what}<br><small>${Core.esc(err.message)}${hint}</small><br><br><small>Press <b>Back</b> to return${Core.shell ? ' to the dial' : ''}.</small></div></div>`);
     });
   };
 

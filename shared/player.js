@@ -80,8 +80,21 @@
     v.addEventListener('error', () => this._fail('This stream could not be played.'));
   };
 
+  /*
+   * Optional hook for items that need a server-side session first (Synamedia GO). Set by the shell:
+   *   Player.resolve = async item => ({ url, drm: { system, server, token, cert } | null, release(posSeconds) })
+   */
+  Player.resolve = null;
+  Player._session = null;
+  Player._releaseSession = function () {
+    const s = this._session;
+    this._session = null;
+    if (s && s.release) try { s.release(Math.floor((this.video && this.video.currentTime) || 0)); } catch (e) { /* ignore */ }
+  };
+
   Player.play = async function (item, opts) {
     this.mount();
+    this._releaseSession(); // zapping away from a GO session tears it down
     this.item = item; this.opts = opts || {};
     this.active = true;
     const el = this.el, v = this.video;
@@ -99,24 +112,35 @@
   };
 
   Player._load = async function (item) {
-    const v = this.video, url = item.stream;
+    const v = this.video;
+    let url = item.stream, drm = null;
     v.loop = !!item.live;
     const resume = !item.live && window.Core ? Core.getProgress(item.id) : null;
     this._startAt = resume && resume.t < resume.d - 15 ? resume.t : 0;
     this._metaDone = false;
 
-    const adaptive = /\.(m3u8|mpd)(\?|$)|\.ism\//i.test(url);
+    if (item.go && this.resolve) {
+      const s = await this.resolve(item);
+      if (!this.active || this.item !== item) { if (s && s.release) s.release(0); return; } // stopped/zapped meanwhile
+      this._session = s;
+      url = s.url; drm = s.drm;
+      this._url = url;
+      if (!url) throw new Error('No playable stream was returned');
+    }
+    this._url = url;
+
+    const adaptive = drm || /\.(m3u8|mpd)(\?|$)|\.ism\//i.test(url);
     if (this.senza && this.senza.ShakaPlayer) {
       // Senza: drop-in Shaka subclass that mirrors load/play/seek to the cloud Remote Player.
       if (!this.shaka) { this.shaka = new this.senza.ShakaPlayer(); await this.shaka.attach(v); }
-      await this.shaka.load(url);
+      await this._shakaLoad(url, drm);
     } else if (adaptive) {
       // Desktop browser: HLS/DASH through shaka-player (lazy-loaded from CDN).
       await loadShaka();
       if (!window.shaka || !shaka.Player.isBrowserSupported()) throw new Error('HLS/DASH needs shaka-player, which could not be loaded');
       if (this._native) { v.removeAttribute('src'); v.load(); this._native = false; }
       if (!this.shaka) { this.shaka = new shaka.Player(); await this.shaka.attach(v); }
-      await this.shaka.load(url);
+      await this._shakaLoad(url, drm);
     } else {
       if (this.shaka) { try { await this.shaka.destroy(); } catch (e) { /* ignore */ } this.shaka = null; }
       this._native = true;
@@ -124,6 +148,31 @@
     }
     try { await v.play(); }
     catch (e) { v.muted = true; await v.play().catch(() => {}); this._toast('Muted autoplay — press OK to unmute'); }
+  };
+
+  /* Loads into the current shaka instance; configures Widevine when the item has DRM.
+     License requests carry the session's DRM token as "Authorization: Bearer …" (GO mDRM). */
+  Player._shakaLoad = async function (url, drm) {
+    const p = this.shaka;
+    if (p.resetConfiguration) p.resetConfiguration();
+    this._drmToken = drm && drm.token;
+    if (drm && drm.server) {
+      const ks = drm.system || 'com.widevine.alpha';
+      const cfg = { drm: { servers: { [ks]: drm.server } } };
+      if (drm.cert) cfg.drm.advanced = { [ks]: { serverCertificateUri: drm.cert } };
+      p.configure(cfg);
+    }
+    if (!p._licenseFilter && p.getNetworkingEngine) {
+      const ne = p.getNetworkingEngine();
+      if (ne) {
+        p._licenseFilter = true;
+        ne.registerRequestFilter((type, req) => {
+          const LICENSE = (window.shaka && shaka.net && shaka.net.NetworkingEngine.RequestType.LICENSE) || 2;
+          if (type === LICENSE && this._drmToken) req.headers['Authorization'] = 'Bearer ' + this._drmToken;
+        });
+      }
+    }
+    await p.load(url);
   };
 
   Player._onMeta = function () {
@@ -138,6 +187,7 @@
   Player.stop = async function () {
     if (!this.active) return;
     this._saveProgress();
+    this._releaseSession();
     this.active = false;
     clearTimeout(this._osdTimer); clearTimeout(this._bgTimer);
     this._foreground();
@@ -260,7 +310,7 @@
   Player._fail = function (msg) {
     if (!this.active) return;
     const e = this.el.querySelector('.pl-error');
-    e.innerHTML = `<b>${esc(msg)}</b><small>${esc(this.item && this.item.stream)}</small><span>Press Back to return</span>`;
+    e.innerHTML = `<b>${esc(msg)}</b><small>${esc(this._url || (this.item && this.item.stream) || '')}</small><span>Press Back to return</span>`;
     e.classList.remove('hidden');
     this.el.classList.add('error');
     this.el.classList.remove('loading');

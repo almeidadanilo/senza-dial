@@ -190,7 +190,7 @@
 
   "channels": [
     {
-      "id": "senza-one", "number": 101, "name": "Senza One", "short": "ONE", "color": "#2f6fed", "offset": 0,
+      "id": "senza-one", "number": 101, "name": "Senza One", "genres": ["Entertainment"], "short": "ONE", "color": "#2f6fed", "offset": 0,
       "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
       "image": "https://peach.blender.org/wp-content/uploads/bbb-splash.png",
       "schedule": [
@@ -203,7 +203,7 @@
       ]
     },
     {
-      "id": "nova-news", "number": 102, "name": "Nova News 24", "short": "NOVA", "color": "#d7263d", "offset": 15, "trueLive": true,
+      "id": "nova-news", "number": 102, "name": "Nova News 24", "genres": ["News"], "short": "NOVA", "color": "#d7263d", "offset": 15, "trueLive": true,
       "stream": "https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8",
       "image": "https://picsum.photos/seed/nova-newsroom/1280/720",
       "schedule": [
@@ -214,7 +214,7 @@
       ]
     },
     {
-      "id": "kinetic", "number": 103, "name": "Kinetic Sport", "short": "KIN", "color": "#20a35a", "offset": 30,
+      "id": "kinetic", "number": 103, "name": "Kinetic Sport", "genres": ["Sports"], "short": "KIN", "color": "#20a35a", "offset": 30,
       "stream": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
       "image": "https://picsum.photos/seed/kinetic-stadium/1280/720",
       "schedule": [
@@ -225,7 +225,7 @@
       ]
     },
     {
-      "id": "cinema-classics", "number": 104, "name": "Cinema Classics", "short": "CC", "color": "#b08d57", "offset": 0,
+      "id": "cinema-classics", "number": 104, "name": "Cinema Classics", "genres": ["Movies"], "short": "CC", "color": "#b08d57", "offset": 0,
       "stream": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
       "image": "https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg",
       "schedule": [
@@ -236,7 +236,7 @@
       ]
     },
     {
-      "id": "kids-planet", "number": 105, "name": "Kids Planet", "short": "KIDS", "color": "#f5a623", "offset": 10,
+      "id": "kids-planet", "number": 105, "name": "Kids Planet", "genres": ["Kids"], "short": "KIDS", "color": "#f5a623", "offset": 10,
       "stream": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
       "image": "https://picsum.photos/seed/kids-planet-fun/1280/720",
       "schedule": [
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "id": "open-movies", "number": 106, "name": "Open Movie Channel", "short": "OMC", "color": "#7b3fe4", "offset": 5,
+      "id": "open-movies", "number": 106, "name": "Open Movie Channel", "genres": ["Movies"], "short": "OMC", "color": "#7b3fe4", "offset": 5,
       "stream": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
       "image": "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
       "schedule": [
@@ -259,7 +259,7 @@
       ]
     },
     {
-      "id": "motor-tv", "number": 107, "name": "Motor TV", "short": "MTR", "color": "#e4572e", "offset": 20,
+      "id": "motor-tv", "number": 107, "name": "Motor TV", "genres": ["Sports"], "short": "MTR", "color": "#e4572e", "offset": 20,
       "stream": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
       "image": "https://picsum.photos/seed/motor-tv-track/1280/720",
       "schedule": [
@@ -270,7 +270,7 @@
       ]
     },
     {
-      "id": "wild-earth", "number": 108, "name": "Wild Earth", "short": "WILD", "color": "#2a9d8f", "offset": 45,
+      "id": "wild-earth", "number": 108, "name": "Wild Earth", "genres": ["Documentary"], "short": "WILD", "color": "#2a9d8f", "offset": 45,
       "stream": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_5MB.mp4",
       "image": "https://picsum.photos/seed/wild-earth-ocean/1280/720",
       "schedule": [
@@ -281,7 +281,7 @@
       ]
     },
     {
-      "id": "flame", "number": 109, "name": "Flame Music", "short": "FLM", "color": "#ff5e5b", "offset": 0,
+      "id": "flame", "number": 109, "name": "Flame Music", "genres": ["Music"], "short": "FLM", "color": "#ff5e5b", "offset": 0,
       "stream": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
       "image": "https://picsum.photos/seed/flame-music-stage/1280/720",
       "schedule": [
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "id": "signal-lab", "number": 110, "name": "Signal Lab", "short": "LAB", "color": "#3ddc84", "offset": 25,
+      "id": "signal-lab", "number": 110, "name": "Signal Lab", "genres": ["Documentary"], "short": "LAB", "color": "#3ddc84", "offset": 25,
       "stream": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
       "schedule": [
         { "title": "Test Card Classics", "dur": 60, "genre": "Technology", "desc": "The patterns that tuned a million TVs." },

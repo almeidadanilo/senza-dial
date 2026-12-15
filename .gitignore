@@ -4,3 +4,7 @@
 # Deploy build output (regenerated from source on every deploy)
 /dist/
 /senza-dial.zip
+/node_modules
+
+# Wrangler local state (account id/name cache): never commit
+/.wrangler

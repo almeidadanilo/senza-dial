@@ -31,7 +31,12 @@
   function renderHome() {
     const ch = cat.byId[Core.store.get('lastChannel', '')] || cat.channels[0];
     const nn = Core.nowNext(ch);
-    const feat = cat.collection('featured');
+    // Featured tiles: the "featured" collection, topped up from the library; placeholders when there is no VOD (e.g. GO with no catalog).
+    const feat = cat.collection('featured').concat(cat.vod).filter((v, i, a) => v && a.indexOf(v) === i);
+    const featTile = (v, cls) => v
+      ? `<div class="tile ${cls}" data-focus data-act="vod" data-id="${v.id}">
+          ${Core.art(v, 'bg', { noTitle: true })}<div class="cap"><small>FEATURED</small><b>${esc(v.title)}</b></div></div>`
+      : `<div class="tile ${cls}" data-focus data-act="tab" data-tab="movies" style="background:#34495e"><span class="ico">▶</span><b>No movies available</b></div>`;
     const rec = cat.collection('trending').concat(cat.collection('new')).filter((v, i, a) => a.indexOf(v) === i);
     $('#s-home').innerHTML = `
       <div class="hub">
@@ -42,18 +47,14 @@
         </div>
         <div class="tile t-guide" data-focus data-act="tab" data-tab="live" style="background:#00a8e0"><span class="ico">▤</span><b>TV Guide</b></div>
         <div class="tile t-movies" data-focus data-act="tab" data-tab="movies" style="background:#8e44ad"><span class="ico">▶</span><b>Movies</b></div>
-        <div class="tile t-feat" data-focus data-act="vod" data-id="${feat[0].id}">
-          ${Core.art(feat[0], 'bg', { noTitle: true })}<div class="cap"><small>FEATURED</small><b>${esc(feat[0].title)}</b></div>
-        </div>
-        <div class="tile t-feat2" data-focus data-act="vod" data-id="${feat[1].id}">
-          ${Core.art(feat[1], 'bg', { noTitle: true })}<div class="cap"><small>FEATURED</small><b>${esc(feat[1].title)}</b></div>
-        </div>
+        ${featTile(feat[0], 't-feat')}
+        ${featTile(feat[1], 't-feat2')}
         <div class="tile t-apps" data-focus data-act="tab" data-tab="apps" style="background:#27ae60"><span class="ico">▦</span><b>Apps</b></div>
       </div>
-      <h2 class="rowtitle">Recommended for you</h2>
+      ${rec.length ? `<h2 class="rowtitle">Recommended for you</h2>
       <div class="row-vp"><div class="row" data-scroll="x" data-pad="0" data-memory>
         ${rec.map(v => `<div class="poster" data-focus data-act="vod" data-id="${v.id}">${Core.art(v, 'p')}<div class="ptitle">${esc(v.title)}</div></div>`).join('')}
-      </div></div>`;
+      </div></div>` : ''}`;
   }
 
   /* ---------------- Live TV ---------------- */

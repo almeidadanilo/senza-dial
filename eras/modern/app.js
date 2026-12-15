@@ -95,6 +95,13 @@
       if (wrapped) { void el.offsetWidth; el.style.transition = ''; }
     });
     const center = car.querySelector('.cf.center');
+    if (!center) {
+      // Nothing to curate (e.g. GO with no on-demand catalog): say so and keep focus somewhere usable.
+      if (rebuild) car.innerHTML = '<div class="cf-empty">No on-demand titles available</div>';
+      $('#info').innerHTML = '';
+      if (!Core.focus.current || !Core.focus.current.isConnected || Core.focus.current.closest('#carousel')) Core.focus.first(document.body);
+      return;
+    }
     if (hadFocus || rebuild && (!Core.focus.current || !Core.focus.current.isConnected || Core.focus.current.closest('#carousel'))) Core.focus.set(center);
     showInfo(list[idx]);
   }
@@ -245,9 +252,13 @@
       if (name === 'up') { Core.focus.restore($('#chips')); return true; }
       if (name === 'down') { Core.focus.restore($('#live')); return true; }
     }
-    if (name === 'down' && cur && (cur.closest('#chips') || cur.id === 'ask')) { Core.focus.set($('#carousel .cf.center')); return true; }
-    if (name === 'up' && cur && cur.closest('#live')) { Core.focus.set($('#carousel .cf.center')); return true; }
-    if (name === 'back' && cur && !cur.closest('#carousel')) { Core.focus.set($('#carousel .cf.center')); return true; }
+    // The carousel sits between the top row (ask + chips) and the live strip. When it is empty (no on-demand titles),
+    // up/down jump straight between the two rows and Back leaves the app.
+    const center = $('#carousel .cf.center');
+    const top = () => Core.focus.restore($('#chips')), bottom = () => Core.focus.restore($('#live'));
+    if (name === 'down' && cur && (cur.closest('#chips') || cur.id === 'ask')) { center ? Core.focus.set(center) : bottom(); return true; }
+    if (name === 'up' && cur && cur.closest('#live')) { center ? Core.focus.set(center) : top(); return true; }
+    if (name === 'back' && cur && !cur.closest('#carousel') && center) { Core.focus.set(center); return true; }
     return false;
   };
 

@@ -1,0 +1,28 @@
+{
+  "label": "Synamedia GO",
+  "issuer": "https://client-identity.synamedia.com/sjdg3xzd",
+  "api": "https://api-wzlbynyu.go.synamedia.com",
+  "apiVersion": "r1.6.0",
+  "softwareId": "8729f7d0-aca9-4100-a353-421d96c5b01b",
+  "forceDeviceType": "",
+  "deviceTypes": {
+    "senza": "8729f7d0-aca9-4100-a353-421d96c5b01b",
+    "browser": "09fc8938-af49-483a-9ae8-0a0ffe2e4850",
+    "androidtv": "f46dbda0-be1a-4f51-8566-d61df417ae74"
+  },
+  "scope": "",
+  "proxy": true,
+  "proxyPath": "/goapi",
+  "proxyHosts": [".go.synamedia.com"],
+  "homeCategory": "Home",
+  "epgHours": 12,
+  "maxChannels": 60,
+  "device": {
+    "displayName": "Senza Era Dial",
+    "manufacturer": "Synamedia",
+    "model": "Senza",
+    "operatingSystemName": "Senza",
+    "applicationVersion": "2.3"
+  },
+  "qrLib": "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"
+}

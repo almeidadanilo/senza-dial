@@ -51,6 +51,13 @@
   /* ---------------- Pages ---------------- */
   const PAGES = {
     home() {
+      // A live catalog (GO) lists its own rail order: 'continue', 'live' or a collection id.
+      if (cat.home) {
+        return rowsPage(cat.home.map(id =>
+          id === 'continue' ? row('Continue Watching', Core.continueWatching(), { progress: true })
+            : id === 'live' ? row('Live Now', cat.channels)
+              : collectionRow(id)).join(''));
+      }
       rowsPage(
         row('Continue Watching', Core.continueWatching(), { progress: true }) +
         row('Trending Now', cat.collection('trending')) +
@@ -75,16 +82,15 @@
       $('#page').innerHTML = `<div class="grid-vp"><div class="grid" data-scroll="y" data-pad="40">${items.map(i => card(i)).join('')}</div></div>`;
     },
     live() {
-      $('#page').innerHTML = `<h1 class="ptitle">Live TV</h1>
-        <div class="grid-vp tall"><div class="grid live" data-scroll="y" data-pad="40">${cat.channels.map(ch => {
-          const nn = Core.nowNext(ch);
-          return `<div class="card chcard" data-focus data-id="${ch.id}">
-            ${Core.art(ch, 'c-art', { noTitle: true, inner: `<span class="live-tag">LIVE</span>` })}
-            <div class="cc-body"><div class="cc-ch"><b style="background:${ch.color}">${ch.number}</b>${esc(ch.name)}</div>
-            <div class="cc-now">${esc(nn.now.title)}</div>
-            <div class="c-prog"><i style="width:${Core.progressOf(nn.now) * 100}%"></i></div>
-            <div class="cc-next">Next ${Core.fmtTime(nn.next.start)} · ${esc(nn.next.title)}</div></div></div>`;
-        }).join('')}</div></div>`;
+      // One rail per channel theme (channel "genres"), after an "All Channels" rail. A channel may sit in several rails.
+      const ORDER = ['Entertainment', 'Movies', 'Sports', 'News', 'Kids', 'Documentary', 'Music'];
+      const byGenre = {};
+      cat.channels.forEach(ch => (ch.genres || []).forEach(g => (byGenre[g] = byGenre[g] || []).push(ch)));
+      const genres = Object.keys(byGenre).sort((a, b) => {
+        const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || byGenre[b].length - byGenre[a].length || a.localeCompare(b);
+      });
+      rowsPage(row('All Channels', cat.channels) + genres.map(g => row(g, byGenre[g])).join(''));
     },
     search() {
       const keys = 'abcdefghijklmnopqrstuvwxyz1234567890'.split('');
@@ -118,7 +124,7 @@
   function go(p, focusContent) {
     page = p;
     document.querySelectorAll('.ri').forEach(r => r.classList.toggle('on', r.dataset.page === p));
-    document.body.classList.toggle('no-bb', p === 'live' || p === 'search' || (p === 'mylist' && !Core.myList.all().length));
+    document.body.classList.toggle('no-bb', p === 'search' || (p === 'mylist' && !Core.myList.all().length));
     PAGES[p]();
     if (focusContent) { const f = $('#page [data-focus]'); f ? Core.focus.set(f) : Core.focus.set($(`.ri[data-page="${p}"]`)); }
     else if (!$('#page [data-focus]')) Core.focus.set($(`.ri[data-page="${p}"]`));
@@ -137,10 +143,11 @@
       while (holder.children.length > 2) holder.firstElementChild.remove();
       let meta, title, desc;
       if (item.type === 'channel') {
-        const nn = Core.nowNext(item);
-        title = nn.now.title;
-        meta = `<span class="live-pill">● LIVE</span><span>${item.number} ${esc(item.name)}</span><span>${Core.fmtTime(nn.now.start)} – ${Core.fmtTime(nn.now.end)}</span>`;
-        desc = nn.now.desc;
+        const now = Core.nowNext(item).now;
+        title = now ? now.title : item.name;
+        meta = `<span class="live-pill">● LIVE</span><span>${item.number} ${esc(item.name)}</span>` +
+          (now ? `<span>${Core.fmtTime(now.start)} – ${Core.fmtTime(now.end)}</span>` : '');
+        desc = now ? now.desc : '';
       } else {
         title = item.title;
         meta = `<span class="match">${item.match || 80}% match</span><span>${item.year}</span><span class="rating">${esc(item.rating)}</span><span>${Core.fmtDuration(item.runtime)}</span><span>${esc(item.genres.join(' · '))}</span>`;

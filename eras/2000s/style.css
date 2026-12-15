@@ -98,6 +98,24 @@ body { font-family: Tahoma, Verdana, "DejaVu Sans", Geneva, sans-serif; backgrou
 .li small { margin-left: auto; padding-left: 10px; color: #ffe14d; font-weight: 700; }
 .empty { font-size: 20px; color: #9fb8e6; padding: 20px 6px; }
 .detail { left: 820px; right: 0; }
+
+/* Settings (read-only) */
+.set-body { left: 350px; right: 0; }
+.set-intro { position: absolute; top: 40px; left: 0; right: 0; font-size: 20px; color: #cfe0ff; }
+.set-intro:empty { display: none; }
+.set-intro:not(:empty) + .set-list { top: 76px; }
+.set-row { height: 58px; margin-bottom: 6px; padding: 0 18px; display: flex; align-items: center; gap: 14px; font-size: 22px;
+  background: linear-gradient(#173f88, #0e2d68); border: 2px solid #4f74c4; white-space: nowrap; }
+.set-row b { font-weight: 400; color: #cfe0ff; flex: 0 0 360px; overflow: hidden; text-overflow: ellipsis; }
+.set-row span { font-weight: 700; color: #fff; }
+.set-row span.long { font: 700 15px/1.2 Consolas, 'Courier New', monospace; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.set-row small { margin-left: auto; padding-left: 10px; font-size: 18px; color: #9fb8e6; overflow: hidden; text-overflow: ellipsis; }
+.set-row b em { font-style: normal; font-size: 17px; color: #9fb8e6; }
+.set-row.is-long b { flex-basis: 300px; }
+.set-row.current { border-color: #ffe14d; }
+.set-row.current span::after { content: '  THIS DEVICE'; font-size: 15px; color: #ffe14d; letter-spacing: .05em; }
+.set-row.focused b, .set-row.focused small { color: #333 !important; }
+.set-row.focused span::after { color: #8a1010; }
 .detail .poster { float: left; width: 180px; height: 260px; margin: 0 20px 10px 0; border: 2px solid #c8d4ec; }
 .detail .poster .art-title { font-size: 22px; }
 .d-title { font-size: 28px; font-weight: 700; color: #ffe14d; text-shadow: 2px 2px 0 #000; }

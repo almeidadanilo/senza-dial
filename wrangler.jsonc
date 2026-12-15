@@ -1,0 +1,16 @@
+// Cloudflare Worker with static assets: used by deploy.ps1 (default mode).
+// "name" must match the Worker that already serves senza-dial.irisdemo.app.
+// The custom domain is managed in the dashboard (Domains tab); it is deliberately not declared here.
+{
+  "name": "senza-dial",
+  "main": "_worker.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,      // matches the dashboard: senza-dial.<account>.workers.dev on
+  "preview_urls": false,    // matches the dashboard: preview URLs off
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Only the GO proxy runs code; everything else is served straight from the static files (with _headers).
+    "run_worker_first": ["/goapi/*"]
+  }
+}

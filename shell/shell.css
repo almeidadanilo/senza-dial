@@ -89,5 +89,51 @@ body.has-app #era-card { top: 330px; }
 #version { position: absolute; right: 36px; bottom: 24px; z-index: 600; font-size: 18px; letter-spacing: .04em;
   color: rgba(255,255,255,.45); opacity: 0; transition: opacity .3s; font-variant-numeric: tabular-nums; }
 #dial.open ~ #version { opacity: 1; }
+#source:not(.hidden) ~ #version { opacity: 1; z-index: 800; }   /* also on the content-source screen */
+
+/* ---------- Source choice + GO sign-in ---------- */
+.screen { position: absolute; inset: 0; z-index: 700; display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(ellipse at 50% 120%, #1f7aa6 0%, var(--bg) 45%, #0b3248 100%); transition: opacity .4s; }
+.screen.hidden { opacity: 0; pointer-events: none; }
+.src-back.hidden { display: none; }
+.src-head { text-align: center; margin-top: 150px; }
+.src-head h1 { font-size: 76px; font-weight: 800; letter-spacing: -.02em; }
+.src-head p { font-size: 30px; font-weight: 300; opacity: .8; margin-top: 16px; }
+.src-cards { display: flex; gap: 60px; margin-top: 90px; }
+.src-card { position: relative; width: 560px; height: 380px; padding: 48px; border-radius: 28px; display: flex; flex-direction: column;
+  background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.14); transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s, border-color .25s, box-shadow .25s; cursor: pointer; }
+.src-card.sel { transform: scale(1.06); background: rgba(255,255,255,.14); border-color: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.12); }
+.src-ico { width: 84px; height: 84px; border-radius: 22px; display: grid; place-items: center; font-size: 44px; font-weight: 800;
+  background: linear-gradient(135deg, #f6c744, #ff8a5b); color: #1b1400; }
+.src-ico.go { background: linear-gradient(135deg, #4f8cff, #8b5cf6); color: #fff; font-size: 30px; letter-spacing: -.02em; }
+.src-card b { font-size: 46px; font-weight: 700; margin-top: 34px; }
+.src-card span { font-size: 25px; line-height: 1.4; opacity: .78; margin-top: 14px; font-weight: 300; }
+.src-status { position: absolute; left: 48px; bottom: 30px; font-style: normal; font-size: 20px; color: #7CFC9A; }
+.src-hint, .go-foot { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 22px; opacity: .6; }
+.src-hint kbd, .go-foot kbd, .go-cta kbd { font: inherit; font-weight: 700; border: 1px solid rgba(255,255,255,.6); border-radius: 6px; padding: 1px 10px; margin: 0 3px; }
+
+.go-panel { width: 1300px; margin-top: 150px; text-align: center; }
+.go-brand { display: inline-flex; align-items: center; gap: 22px; font-size: 40px; font-weight: 700; }
+.go-brand .src-ico { width: 64px; height: 64px; font-size: 24px; border-radius: 16px; }
+.go-state { display: none; margin-top: 70px; }
+#go-screen[data-state="intro"] [data-state="intro"], #go-screen[data-state="qr"] [data-state="qr"],
+#go-screen[data-state="busy"] [data-state="busy"], #go-screen[data-state="error"] [data-state="error"] { display: block; animation: card-in .4s both; }
+.go-state h2 { font-size: 58px; font-weight: 700; letter-spacing: -.015em; }
+.go-state p { font-size: 28px; font-weight: 300; opacity: .82; margin-top: 18px; line-height: 1.5; }
+.go-cta { display: inline-block; margin-top: 60px; font-size: 30px; padding: 20px 46px; border-radius: 999px; background: #fff; color: #0b3248; font-weight: 700; }
+.go-cta kbd { border-color: rgba(11,50,72,.5); }
+.go-qr-row { display: flex; gap: 80px; align-items: center; justify-content: center; text-align: left; }
+.go-qr { width: 400px; height: 400px; padding: 22px; border-radius: 24px; background: #fff; flex: none; display: grid; place-items: center; }
+.go-qr img { width: 356px; height: 356px; image-rendering: pixelated; }
+.go-qr-text h2 { font-size: 54px; }
+.go-code { margin-top: 22px; font-size: 76px; font-weight: 800; letter-spacing: .12em; font-variant-numeric: tabular-nums;
+  padding: 10px 30px; border-radius: 16px; background: rgba(0,0,0,.25); display: inline-block; }
+.go-wait { font-size: 22px !important; }
+.go-dots i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #fff; animation: go-dot 1.2s infinite; }
+.go-dots i:nth-child(2) { animation-delay: .2s; } .go-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes go-dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.go-spinner { width: 110px; height: 110px; margin: 0 auto 40px; border-radius: 50%; border: 8px solid rgba(255,255,255,.18); border-top-color: #fff; animation: pl-spin .9s linear infinite; }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+#go-error { color: #ffd0d0; max-width: 1100px; margin-left: auto; margin-right: auto; word-break: break-word; }
 
 .fatal { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; font-size: 28px; background: #300; color: #fff; z-index: 2000; }
